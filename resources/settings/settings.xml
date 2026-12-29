@@ -111,6 +111,7 @@
 
     <setting propertyKey="@Properties.topPartShows" title="@Strings.settings_top_part_shows">
             <settingConfig type="list">
+                <listEntry value="3">@Strings.top_large</listEntry>
                 <listEntry value="0">@Strings.settings_two_small_data</listEntry>
                 <listEntry value="1">@Strings.settings_two_small_data_fields</listEntry>
                 <listEntry value="2">@Strings.settings_histogram_graph</listEntry>

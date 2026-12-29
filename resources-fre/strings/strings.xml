@@ -249,10 +249,11 @@
     <string id="settings_every_5_seconds" scope="settings">Toutes les 5 secondes</string>
     <string id="settings_every_second" scope="settings">Toutes les secondes</string>
     <string id="settings_top_part_shows" scope="settings">La partie supérieure affiche</string>
+    <string id="top_large" scope="settings">Deux grands champs seuls (sans lignes météo)</string>
     <string id="settings_two_small_data" scope="settings">Deux petits champs de données et phase lunaire</string>
     <string id="settings_two_small_data_fields" scope="settings">Deux petits champs de données</string>
     <string id="settings_histogram_graph" scope="settings">Un graphique histogramme (dernières 2 heures de données)</string>
-    <string id="settings_top_left_small" scope="settings">Petit champ de données en haut à gauche :</string>
+    <string id="settings_top_left_small" scope="settings">Champ en haut à gauche</string>
     <string id="settings_hidden" scope="settings">Masqué</string>
     <string id="settings_active_min_week" scope="settings">Minutes actives / semaine</string>
     <string id="settings_active_min_day" scope="settings">Minutes actives / jour</string>
@@ -302,7 +303,7 @@
     <string id="settings_weather_uv_index" scope="settings">Météo : Indice UV</string>
     <string id="settings_next_calendar_event" scope="settings">Heure du prochain événement calendrier</string>
     <string id="settings_next_calendar_event_time" scope="settings">Heure du prochain événement calendrier</string>
-    <string id="settings_top_right_small" scope="settings">Petit champ de données en haut à droite :</string>
+    <string id="settings_top_right_small" scope="settings">Champ en haut à droite</string>
     <string id="settings_histogram_shows" scope="settings">L'histogramme affiche (doit être activé dans Partie supérieure affiche)</string>
     <string id="settings_body_battery_history" scope="settings">Historique de la batterie corporelle</string>
     <string id="settings_elevation_history" scope="settings">Historique d'altitude</string>

@@ -249,10 +249,11 @@
     <string id="settings_every_5_seconds" scope="settings">Co 5 sekund</string>
     <string id="settings_every_second" scope="settings">Co sekundę</string>
     <string id="settings_top_part_shows" scope="settings">Górna część pokazuje</string>
+    <string id="top_large" scope="settings">Tylko dwa duże pola (bez wierszy pogody)</string>
     <string id="settings_two_small_data" scope="settings">Dwa małe pola danych i faza księżyca</string>
     <string id="settings_two_small_data_fields" scope="settings">Dwa małe pola danych</string>
     <string id="settings_histogram_graph" scope="settings">Wykres histogramu (ostatnie 2 godziny danych)</string>
-    <string id="settings_top_left_small" scope="settings">Małe pole danych górny lewy:</string>
+    <string id="settings_top_left_small" scope="settings">Lewe górne pole</string>
     <string id="settings_hidden" scope="settings">Ukryte</string>
     <string id="settings_active_min_week" scope="settings">Aktywne min / tydzień</string>
     <string id="settings_active_min_day" scope="settings">Aktywne min / dzień</string>
@@ -302,7 +303,7 @@
     <string id="settings_weather_uv_index" scope="settings">Pogoda: Indeks UV</string>
     <string id="settings_next_calendar_event" scope="settings">Czas następnego wydarzenia kalendarza</string>
     <string id="settings_next_calendar_event_time" scope="settings">Czas następnego wydarzenia kalendarza</string>
-    <string id="settings_top_right_small" scope="settings">Małe pole danych górny prawy:</string>
+    <string id="settings_top_right_small" scope="settings">Prawe górne pole</string>
     <string id="settings_histogram_shows" scope="settings">Histogram pokazuje (musi być włączone w Górna część pokazuje)</string>
     <string id="settings_body_battery_history" scope="settings">Historia baterii ciała</string>
     <string id="settings_elevation_history" scope="settings">Historia wysokości</string>

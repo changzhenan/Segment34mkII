@@ -38,16 +38,23 @@ def verify_settings():
         assert len(setting) == 1 and props[key] == default
         entries = [(x.get("value"), x.text) for x in setting[0].iter("listEntry")]
         assert entries == [(str(i), "@Strings." + option) for i, option in enumerate(options)]
+    assert [props[k] for k in ("topPartShows", "sunriseFieldShows", "sunsetFieldShows")] == ["3", "39", "40"]
+    top = settings.findall(".//setting[@propertyKey='@Properties.topPartShows']//listEntry")
+    assert {int(x.get("value")): x.text for x in top} == {
+        3: "@Strings.top_large", 0: "@Strings.settings_two_small_data",
+        1: "@Strings.settings_two_small_data_fields", 2: "@Strings.settings_histogram_graph"}
     for p in ROOT.glob("resources*/**/strings.xml"):
         strings = {e.get("id"): e.text for e in ET.parse(p).getroot()}
-        assert strings["AppName"] == "Crisp34 MIP"
+        assert strings["AppName"] == "Crisp34 MIP" and strings["top_large"]
+        for key in ("LABEL_DAWN_1", "LABEL_DUSK_1"):
+            assert sum(font("topLabel")[c][1] for c in strings[key]) <= 57
         assert all(strings["bottom_" + k] for k in ("style", "size", "large", "small"))
     notice = ET.parse(ROOT / "resources/strings/strings.xml").find(".//string[@id='mit_notice']")
     assert notice.text.split() == (ROOT / "LICENSE").read_text().split()
     assert settings.find(".//setting[@prompt='@Strings.mit_notice']/settingConfig").get("readonly") == "true"
 
 
-def preview(size, style, background):
+def preview(size, style, background, left="06:28", right="17:46"):
     canvas = Image.new("RGB", (260, 260))
     white, yellow, dim, label = "#ffffff", "#ffff00", "#005555", "#55aaaa"
 
@@ -60,13 +67,13 @@ def preview(size, style, background):
             canvas.paste(color, (x+dx, y+dy, x+dx+mask.width, y+dy+mask.height), mask)
             x += advance
 
-    draw("xsmol", "S RISE:", 110, 8, label, "right")
-    draw("xsmol", "S SET:", 150, 8, label)
-    draw("smol", "06:28", 110, 17, white, "right")
-    draw("smol", "17:46", 150, 17)
-    draw("moon", "3", 130, 6, white, "center")
-    draw("led_small_lines", "16C, a4, 27%", 130, 34, white, "center")
-    draw("led_small_lines", "PARTLY CLOUDY", 130, 55, white, "center")
+    for side, title, number in ((-1, "S RISE", left), (1, "S SET", right)):
+        if number is None:
+            continue
+        if left is None or right is None:
+            side = 0
+        draw("topLabel", title, 130 + side*32, 27, yellow, "center")
+        draw("topValue", number or "--", 130 + side*41, 43, white, "center")
     draw("segments80", "#####", 131, 76, dim, "center")
     draw("segments80", "16:34", 131, 76, yellow, "center")
     d = ImageDraw.Draw(canvas)
@@ -94,8 +101,34 @@ def preview(size, style, background):
     return canvas
 
 
+def verify_top():
+    # Both five digits and HH:MM must fit inside a 10 px circular inset.
+    for name, height, span, offset, y, examples in (
+        ("topValue", 22, 75, 41, 40, ["23:59", "00:00", "88888", "--", "-12C"]),
+        ("topLabel", 10, 57, 32, 27, ["S RISE", "S SET", "RECOV", "ANOCHER"]),
+    ):
+        glyphs = font(name)
+        for value in examples:
+            width = sum(glyphs[c][1] for c in value)
+            assert width <= span
+            assert (offset + (width + 1)//2)**2 + (130 - y)**2 <= 120**2
+            assert 2 * offset > width and y + height < 76
+            for c in value:
+                mask, advance, dx, dy = glyphs[c]
+                assert mask.height == height and dx + mask.width <= advance
+                assert set(mask.tobytes()) <= {0, 255}
+                assert c == " " or mask.getbbox()
+    assert font("topValue")["0"][0].getpixel((6, 11)) == 0
+    for left, right in (("88:88", None), (None, "88:88"), (None, ""), ("", None)):
+        values = preview(0, 2, True, left, right).convert("L").crop((0, 43, 260, 65))
+        x0, _, x1, _ = values.getbbox()
+        assert abs(x0 + x1 - 260) <= 2
+    assert not preview(0, 2, True, None, None).convert("L").crop((0, 0, 260, 76)).getbbox()
+
+
 if __name__ == "__main__":
     verify_settings()
+    verify_top()
     samples = set()
     for size, family in enumerate(FACES):
         for style, name in enumerate(family):
@@ -109,4 +142,4 @@ if __name__ == "__main__":
                 if not size and not background:
                     img.save(ROOT / "docs/store" / (("dots","blended","lines")[style]+".png"))
     assert len(samples) == 12
-    print("PASS: Lines + Large defaults, localized controls, MIT notice, six fonts and twelve distinct bitmap samples")
+    print("PASS: large top fields, round inset, Lines + Large defaults, localized controls, MIT notice, six fonts and twelve distinct bitmap samples")

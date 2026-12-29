@@ -250,10 +250,11 @@
     <string id="settings_every_5_seconds" scope="settings">Ogni 5 secondi</string>
     <string id="settings_every_second" scope="settings">Ogni secondo</string>
     <string id="settings_top_part_shows" scope="settings">La parte superiore mostra</string>
+    <string id="top_large" scope="settings">Solo due campi grandi (senza righe meteo)</string>
     <string id="settings_two_small_data" scope="settings">Due piccoli campi dati e fase lunare</string>
     <string id="settings_two_small_data_fields" scope="settings">Due piccoli campi dati</string>
     <string id="settings_histogram_graph" scope="settings">Un grafico a istogramma (ultime 2 ore di dati)</string>
-    <string id="settings_top_left_small" scope="settings">Campo dati piccolo in alto a sinistra:</string>
+    <string id="settings_top_left_small" scope="settings">Campo in alto a sinistra</string>
     <string id="settings_hidden" scope="settings">Nascosto</string>
     <string id="settings_active_min_week" scope="settings">Minuti attivi / settimana</string>
     <string id="settings_active_min_day" scope="settings">Minuti attivi / giorno</string>
@@ -303,7 +304,7 @@
     <string id="settings_weather_uv_index" scope="settings">Meteo: Indice UV</string>
     <string id="settings_next_calendar_event" scope="settings">Prossimo evento calendario</string>
     <string id="settings_next_calendar_event_time" scope="settings">Orario prossimo evento calendario</string>
-    <string id="settings_top_right_small" scope="settings">Campo dati piccolo in alto a destra:</string>
+    <string id="settings_top_right_small" scope="settings">Campo in alto a destra</string>
     <string id="settings_histogram_shows" scope="settings">L'istogramma mostra (deve essere abilitato in La parte superiore mostra)</string>
     <string id="settings_body_battery_history" scope="settings">Cronologia batteria corpo</string>
     <string id="settings_elevation_history" scope="settings">Cronologia elevazione</string>

@@ -1,4 +1,6 @@
 <fonts>
+    <font id="topLabel" filename="topLabel.fnt" antialias="false" />
+    <font id="topValue" filename="topValue.fnt" antialias="false" />
     <font id="segments80" filename="segments80.fnt" antialias="true" filter=" #1234567890:ABP" />
     <font id="segments80wide" filename="segments80wide.fnt" antialias="true" filter=" #1234567890:ABP" />
     <font id="segments80narrow" filename="segments80narrow.fnt" antialias="true" filter=" #1234567890:ABP" />

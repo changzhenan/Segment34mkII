@@ -251,10 +251,11 @@
     <string id="settings_every_5_seconds" scope="settings">Var 5:e sekund</string>
     <string id="settings_every_second" scope="settings">Varje sekund</string>
     <string id="settings_top_part_shows" scope="settings">Övre delen visar</string>
+    <string id="top_large" scope="settings">Endast två stora fält (utan väderrader)</string>
     <string id="settings_two_small_data" scope="settings">Två små datafält och månfas</string>
     <string id="settings_two_small_data_fields" scope="settings">Två små datafält</string>
     <string id="settings_histogram_graph" scope="settings">Ett histogramgraf (senaste 2 timmars data)</string>
-    <string id="settings_top_left_small" scope="settings">Övre vänstra lilla datafält:</string>
+    <string id="settings_top_left_small" scope="settings">Övre vänstra fältet</string>
     <string id="settings_hidden" scope="settings">Dolt</string>
     <string id="settings_active_min_week" scope="settings">Aktiva min / vecka</string>
     <string id="settings_active_min_day" scope="settings">Aktiva min / dag</string>
@@ -304,7 +305,7 @@
     <string id="settings_weather_uv_index" scope="settings">Väder: UV-index</string>
     <string id="settings_next_calendar_event" scope="settings">Nästa kalenderhändelse tid</string>
     <string id="settings_next_calendar_event_time" scope="settings">Nästa kalenderhändelse tid</string>
-    <string id="settings_top_right_small" scope="settings">Övre högra lilla datafält:</string>
+    <string id="settings_top_right_small" scope="settings">Övre högra fältet</string>
     <string id="settings_histogram_shows" scope="settings">Histogram visar (måste aktiveras i Övre delen visar)</string>
     <string id="settings_body_battery_history" scope="settings">Kroppsbatteri historik</string>
     <string id="settings_elevation_history" scope="settings">Höjdhistorik</string>
