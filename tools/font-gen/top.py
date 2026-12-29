@@ -34,23 +34,30 @@ def bold(mask, dx, dy):
 def generate(name, source, height, dx, dy):
     glyphs = []
     artwork = load(source)
+    if height == 10:
+        # Keep wind bearings and trend arrows when a long row needs the smaller font.
+        arrows = load('led_small_lines')
+        for code in 'abcdefgh':
+            artwork[code] = arrows[code]
     for char, (mask, advance, _, _) in artwork.items():
         # A solid slashed zero closes up at MIP scale. Keep an open counter.
         if char == '0' and height >= 14:
             mask = artwork['O'][0]
-        if char in '{|}' or (height == 10 and char in 'abc'):
+        if char in '{|}':
             continue
         if height == 22:
             mask = mask.resize((round(mask.width * 11 / 9), height - dy), Image.Resampling.NEAREST)
-        elif mask.height != height:
-            mask = mask.resize((mask.width, height), Image.Resampling.NEAREST)
+        elif height == 10 and char in 'abcdefgh':
+            mask = mask.resize((7, height), Image.Resampling.NEAREST)
+        elif mask.height != height - dy:
+            mask = mask.resize((mask.width, height - dy), Image.Resampling.NEAREST)
         img = bold(mask, dx, dy)
         gap = 1 if height == 10 else 2
         width = img.width + gap
         if char == ' ':
             width = max(width, advance)
         if char.isdigit():
-            width = 15 if height == 22 else 8
+            width = {10: 8, 16: 12, 22: 15}[height]
         glyphs.append((char, img, width))
     sheet = Image.new('L', (sum(i.width + 1 for _, i, _ in glyphs), height))
     lines = [f'info face="{name}" size={height} bold=1 italic=0 smooth=0 spacing=1,1',
@@ -69,4 +76,5 @@ def generate(name, source, height, dx, dy):
 
 if __name__ == '__main__':
     generate('topLabel', 'storre', 10, 1, 0)
+    generate('topRow', 'led_small_lines', 16, 1, 1)
     generate('topValue', 'led_small_lines', 22, 2, 2)

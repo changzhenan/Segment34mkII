@@ -249,6 +249,8 @@
     <string id="settings_every_5_seconds" scope="settings">Toutes les 5 secondes</string>
     <string id="settings_every_second" scope="settings">Toutes les secondes</string>
     <string id="settings_top_part_shows" scope="settings">La partie supérieure affiche</string>
+    <string id="top_rows" scope="settings">Trois lignes (un champ en haut)</string>
+    <string id="top_center" scope="settings">Champ supérieur (trois lignes)</string>
     <string id="top_large" scope="settings">Deux grands champs seuls (sans lignes météo)</string>
     <string id="settings_two_small_data" scope="settings">Deux petits champs de données et phase lunaire</string>
     <string id="settings_two_small_data_fields" scope="settings">Deux petits champs de données</string>

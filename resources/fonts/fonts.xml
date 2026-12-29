@@ -1,4 +1,5 @@
 <fonts>
+    <font id="topRow" filename="topRow.fnt" antialias="false" />
     <font id="topLabel" filename="topLabel.fnt" antialias="false" />
     <font id="topValue" filename="topValue.fnt" antialias="false" />
     <font id="segments80" filename="segments80.fnt" antialias="true" filter=" #1234567890:ABP" />

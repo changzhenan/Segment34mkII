@@ -251,6 +251,8 @@
     <string id="settings_every_5_seconds" scope="settings">Alle 5 Sekunden</string>
     <string id="settings_every_second" scope="settings">Jede Sekunde</string>
     <string id="settings_top_part_shows" scope="settings">Oberer Teil zeigt</string>
+    <string id="top_rows" scope="settings">Drei Zeilen (ein Feld oben)</string>
+    <string id="top_center" scope="settings">Oberes Feld (drei Zeilen)</string>
     <string id="top_large" scope="settings">Nur zwei große Felder (ohne Wetterzeilen)</string>
     <string id="settings_two_small_data" scope="settings">Zwei kleine Datenfelder und Mondphase</string>
     <string id="settings_two_small_data_fields" scope="settings">Zwei kleine Datenfelder</string>

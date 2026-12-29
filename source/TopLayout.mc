@@ -2,7 +2,22 @@ import Toybox.Lang;
 
 module TopLayout {
     const LARGE = 3;
+    const ROWS = 4;
     const HIDDEN = -2;
+
+    // Three centered rows above the clock. The chord widens towards the equator.
+    function rowCenter(clockTop as Number, row as Number) as Number {
+        return clockTop * (5 + 4 * row) / 16 + 1;
+    }
+
+    function rowWidth(width as Number, row as Number) as Number {
+        return width * (row == 0 ? 27 : (row == 1 ? 55 : 70)) / 100;
+    }
+
+    // The MkII LED fonts encode the upward and downward arrows as a and e.
+    function sunValue(time as String, rising as Boolean) as String {
+        return time.length() == 0 ? "--" : (rising ? "a" : "e") + time;
+    }
 
     // Keep labels closer to the center than values along the circular edge.
     function offset(width as Number, label as Boolean, single as Boolean) as Number {
@@ -26,6 +41,15 @@ module TopLayout {
 
 (:test)
 function testTopLayout(logger as Toybox.Test.Logger) as Boolean {
+    Toybox.Test.assertEqual(TopLayout.sunValue("06:28", true), "a06:28");
+    Toybox.Test.assertEqual(TopLayout.sunValue("17:46", false), "e17:46");
+    Toybox.Test.assertEqual(TopLayout.sunValue("", true), "--");
+    for(var row = 0; row < 3; row++) {
+        Toybox.Test.assertEqual(TopLayout.rowCenter(76, row), 24 + 19 * row);
+    }
+    Toybox.Test.assertEqual(TopLayout.rowWidth(260, 0), 70);
+    Toybox.Test.assertEqual(TopLayout.rowWidth(260, 1), 143);
+    Toybox.Test.assertEqual(TopLayout.rowWidth(260, 2), 182);
     Toybox.Test.assertEqual(TopLayout.caption("S RISE:"), "S RISE");
     Toybox.Test.assertEqual(TopLayout.caption(""), "");
     Toybox.Test.assertEqual(TopLayout.caption("CGM"), "CGM");

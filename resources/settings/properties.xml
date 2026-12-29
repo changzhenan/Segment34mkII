@@ -13,7 +13,8 @@
     <property id="pressureUnit" type="number">0</property>
     <property id="notificationCountShows" type="number">36</property>
     <property id="showSeconds" type="boolean">true</property>
-    <property id="topPartShows" type="number">3</property>
+    <property id="topPartShows" type="number">4</property>
+    <property id="singleTopShows" type="number">55</property>
     <property id="sunriseFieldShows" type="number">39</property>
     <property id="sunsetFieldShows" type="number">40</property>
     <property id="histogramData" type="number">0</property>

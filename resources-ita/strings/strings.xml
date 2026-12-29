@@ -250,6 +250,8 @@
     <string id="settings_every_5_seconds" scope="settings">Ogni 5 secondi</string>
     <string id="settings_every_second" scope="settings">Ogni secondo</string>
     <string id="settings_top_part_shows" scope="settings">La parte superiore mostra</string>
+    <string id="top_rows" scope="settings">Tre righe (un campo in alto)</string>
+    <string id="top_center" scope="settings">Campo superiore (tre righe)</string>
     <string id="top_large" scope="settings">Solo due campi grandi (senza righe meteo)</string>
     <string id="settings_two_small_data" scope="settings">Due piccoli campi dati e fase lunare</string>
     <string id="settings_two_small_data_fields" scope="settings">Due piccoli campi dati</string>

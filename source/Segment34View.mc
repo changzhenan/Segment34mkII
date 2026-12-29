@@ -142,7 +142,8 @@ class Segment34View extends WatchUi.WatchFace {
     hidden var propIsMetricDistance as Boolean = true;
     hidden var propWindUnit as Number = 0;
     hidden var propPressureUnit as Number = 0;
-    hidden var propTopPartShows as Number = TopLayout.LARGE;
+    hidden var propTopPartShows as Number = TopLayout.ROWS;
+    hidden var propSingleTopShows as Number = 55;
     hidden var propHistogramData as Number = 0;
     hidden var propSunriseFieldShows as Number = 39;
     hidden var propSunsetFieldShows as Number = 40;
@@ -237,8 +238,9 @@ class Segment34View extends WatchUi.WatchFace {
         fontMoon = null;
         fontTopLabel = null;
         fontTopValue = null;
-        if(propTopPartShows == TopLayout.LARGE) {
-            fontTopValue = Application.loadResource(Rez.Fonts.topValue) as FontResource;
+        if(propTopPartShows == TopLayout.LARGE or propTopPartShows == TopLayout.ROWS) {
+            var topFont = propTopPartShows == TopLayout.ROWS ? Rez.Fonts.topRow : Rez.Fonts.topValue;
+            fontTopValue = Application.loadResource(topFont) as FontResource;
             fontTopLabel = Application.loadResource(Rez.Fonts.topLabel) as FontResource;
         } else if(propTopPartShows == 0) {
             fontMoon = Application.loadResource(Rez.Fonts.moon);
@@ -260,8 +262,10 @@ class Segment34View extends WatchUi.WatchFace {
 
     hidden function updateActiveLabels() as Void {
         var fieldWidths = getFieldWidths();
-        strLabelTopLeft = getLabelByType(propSunriseFieldShows, 1);
-        strLabelTopRight = getLabelByType(propSunsetFieldShows, 1);
+        if(propTopPartShows != TopLayout.ROWS) {
+            strLabelTopLeft = getLabelByType(propSunriseFieldShows, 1);
+            strLabelTopRight = getLabelByType(propSunsetFieldShows, 1);
+        }
         if(propTopPartShows == TopLayout.LARGE) {
             strLabelTopLeft = TopLayout.caption(strLabelTopLeft);
             strLabelTopRight = TopLayout.caption(strLabelTopRight);
@@ -652,8 +656,12 @@ class Segment34View extends WatchUi.WatchFace {
 
         // From updateData logic
         var fieldWidths = getFieldWidths();
-        values[:dataTopLeft] = getValueByType(propSunriseFieldShows, 5);
-        values[:dataTopRight] = getValueByType(propSunsetFieldShows, 5);
+        if(propTopPartShows == TopLayout.ROWS) {
+            values[:dataTopCenter] = getSingleTopValue();
+        } else {
+            values[:dataTopLeft] = getValueByType(propSunriseFieldShows, 5);
+            values[:dataTopRight] = getValueByType(propSunsetFieldShows, 5);
+        }
         if(propTopPartShows != TopLayout.LARGE) {
             values[:dataAboveLine1] = getValueByTypeWithUnit(propWeatherLine1Shows, 10);
             values[:dataAboveLine2] = getValueByTypeWithUnit(propWeatherLine2Shows, 10);
@@ -836,6 +844,44 @@ class Segment34View extends WatchUi.WatchFace {
         fieldXCoords[3] = left_edge + Math.round(dw1 + dw2 + dw3 + (dw4 / 2));
     }
 
+    hidden function getSingleTopValue() as String {
+        if(propSingleTopShows == TopLayout.HIDDEN) { return ""; }
+        if(propSingleTopShows == 55) {
+            var event = getNextSunEvent();
+            if(event.size() != 2) { return "--"; }
+            return TopLayout.sunValue(formatSunTime(event[0] as Time.Moment, 5), event[1] as Boolean);
+        }
+        var value = getValueByType(propSingleTopShows, 5);
+        if(propSingleTopShows == 39 or propSingleTopShows == 40) {
+            return TopLayout.sunValue(value, propSingleTopShows == 39);
+        }
+        return value.length() == 0 ? "--" : value;
+    }
+
+    hidden function drawTopRow(dc as Dc, row as Number, value as String) as Void {
+        if(value.length() == 0) { return; }
+        var y = TopLayout.rowCenter(baseY - halfClockHeight, row);
+        dc.setColor(themeColors[row == 0 ? date : dataVal], Graphics.COLOR_TRANSPARENT);
+        drawTopValue(dc, centerX, y, TopLayout.rowWidth(screenWidth, row), value);
+    }
+
+    hidden function drawTopValue(dc as Dc, x as Number, y as Number, limit as Number, value as String) as Void {
+        if(value.length() == 0) { value = "--"; }
+        var font = fontTopValue as FontResource;
+        // Keep the entire reading or show a placeholder, never clip digits.
+        if(dc.getTextWidthInPixels(value, font) > limit) {
+            font = fontTopLabel as FontResource;
+            if(dc.getTextWidthInPixels(value, font) > limit) {
+                font = fontTinyData as FontResource;
+                if(dc.getTextWidthInPixels(value, font) > limit) {
+                    font = fontTopValue as FontResource;
+                    value = "--";
+                }
+            }
+        }
+        dc.drawText(x, y, font, value, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
     hidden function drawLargeTopField(dc as Dc, side as Number, label as String, value as String) as Void {
         var single = side == 0;
         var showLabel = propLabelVisibility == 0 or propLabelVisibility == 3;
@@ -854,24 +900,10 @@ class Segment34View extends WatchUi.WatchFace {
             }
         }
 
-        if(value.length() == 0) { value = "--"; }
-        var font = fontTopValue as FontResource;
-        var limit = TopLayout.span(screenWidth, false, single);
-        // Preserve a complete reading even for longer custom fields.
-        if(dc.getTextWidthInPixels(value, font) > limit) {
-            font = fontTopLabel as FontResource;
-            if(dc.getTextWidthInPixels(value, font) > limit) {
-                font = fontTinyData as FontResource;
-                if(dc.getTextWidthInPixels(value, font) > limit) {
-                    font = fontTopValue as FontResource;
-                    value = "--";
-                }
-            }
-        }
         var x = centerX + side * TopLayout.offset(screenWidth, false, single);
         var y = (baseY - halfClockHeight) * (showLabel ? 72 : 68) / 100;
         dc.setColor(themeColors[dataVal], Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y, font, value, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        drawTopValue(dc, x, y, TopLayout.span(screenWidth, false, single), value);
     }
 
     hidden function drawClassicTop(dc as Dc, values as Dictionary) as Void {
@@ -921,7 +953,11 @@ class Segment34View extends WatchUi.WatchFace {
         // Clear
         dc.setColor(themeColors[bg], themeColors[bg]);
         dc.clear();
-        if(propTopPartShows == TopLayout.LARGE) {
+        if(propTopPartShows == TopLayout.ROWS) {
+            drawTopRow(dc, 0, values[:dataTopCenter] as String);
+            drawTopRow(dc, 1, values[:dataAboveLine1] as String);
+            drawTopRow(dc, 2, values[:dataAboveLine2] as String);
+        } else if(propTopPartShows == TopLayout.LARGE) {
             var left = propSunriseFieldShows != TopLayout.HIDDEN;
             var right = propSunsetFieldShows != TopLayout.HIDDEN;
             if(left) {
@@ -1510,6 +1546,7 @@ class Segment34View extends WatchUi.WatchFace {
         propClockFont = p.getValue("clockFont") as Number;
 
         propTopPartShows = p.getValue("topPartShows") as Number;
+        propSingleTopShows = p.getValue("singleTopShows") as Number;
         propHistogramData = p.getValue("histogramData") as Number;
         propSunriseFieldShows = p.getValue("sunriseFieldShows") as Number;
         propSunsetFieldShows = p.getValue("sunsetFieldShows") as Number;
@@ -3131,7 +3168,8 @@ class Segment34View extends WatchUi.WatchFace {
                         //if sunset was already, take tomorrows
                         sunset = Weather.getSunset(loc, Time.today().add(new Time.Duration(86401)));
                     }
-                    if (sunrise.lessThan(sunset)) { 
+                    if(sunrise == null or sunset == null) { return []; }
+                    if (sunrise.lessThan(sunset)) {
                         nextSunEvent = sunrise;
                         isNight = true;
                     } else {

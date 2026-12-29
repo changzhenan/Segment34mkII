@@ -251,6 +251,8 @@
     <string id="settings_every_5_seconds" scope="settings">Var 5:e sekund</string>
     <string id="settings_every_second" scope="settings">Varje sekund</string>
     <string id="settings_top_part_shows" scope="settings">Övre delen visar</string>
+    <string id="top_rows" scope="settings">Tre rader (ett fält överst)</string>
+    <string id="top_center" scope="settings">Övre fält (tre rader)</string>
     <string id="top_large" scope="settings">Endast två stora fält (utan väderrader)</string>
     <string id="settings_two_small_data" scope="settings">Två små datafält och månfas</string>
     <string id="settings_two_small_data_fields" scope="settings">Två små datafält</string>

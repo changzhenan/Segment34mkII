@@ -249,6 +249,8 @@
     <string id="settings_every_5_seconds" scope="settings">Cada 5 segundos</string>
     <string id="settings_every_second" scope="settings">Cada segundo</string>
     <string id="settings_top_part_shows" scope="settings">La parte superior muestra</string>
+    <string id="top_rows" scope="settings">Tres filas (un campo arriba)</string>
+    <string id="top_center" scope="settings">Campo superior (tres filas)</string>
     <string id="top_large" scope="settings">Solo dos campos grandes (sin filas del tiempo)</string>
     <string id="settings_two_small_data" scope="settings">Dos pequeños campos de datos y fase lunar</string>
     <string id="settings_two_small_data_fields" scope="settings">Dos pequeños campos de datos</string>

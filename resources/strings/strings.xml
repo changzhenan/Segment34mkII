@@ -260,6 +260,8 @@
     <string id="settings_every_5_seconds" scope="settings">Every 5 seconds</string>
     <string id="settings_every_second" scope="settings">Every second</string>
     <string id="settings_top_part_shows" scope="settings">Top Part shows</string>
+    <string id="top_rows" scope="settings">Three rows (one field at the top)</string>
+    <string id="top_center" scope="settings">Top field (three rows)</string>
     <string id="top_large" scope="settings">Two large fields only (no weather rows)</string>
     <string id="settings_two_small_data" scope="settings">Two small data fields and Moon phase</string>
     <string id="settings_two_small_data_fields" scope="settings">Two small data fields</string>

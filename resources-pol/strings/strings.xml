@@ -249,6 +249,8 @@
     <string id="settings_every_5_seconds" scope="settings">Co 5 sekund</string>
     <string id="settings_every_second" scope="settings">Co sekundę</string>
     <string id="settings_top_part_shows" scope="settings">Górna część pokazuje</string>
+    <string id="top_rows" scope="settings">Trzy wiersze (jedno pole u góry)</string>
+    <string id="top_center" scope="settings">Górne pole (trzy wiersze)</string>
     <string id="top_large" scope="settings">Tylko dwa duże pola (bez wierszy pogody)</string>
     <string id="settings_two_small_data" scope="settings">Dwa małe pola danych i faza księżyca</string>
     <string id="settings_two_small_data_fields" scope="settings">Dwa małe pola danych</string>
