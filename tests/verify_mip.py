@@ -30,6 +30,11 @@ def font(name):
 def verify_settings():
     props = {p.get("id"): p.text for p in ET.parse(ROOT / "resources/settings/properties.xml").getroot()}
     settings = ET.parse(ROOT / "resources/settings/settings.xml")
+    excluded = {"clockOutlineStyle", "clockGradientOverlay", "aodStyle", "aodFieldShows",
+                "aodRightFieldShows", "aodAlignment"}
+    fields = {e.get("propertyKey").split(".")[-1] for e in settings.iter("setting")}
+    assert not excluded.intersection(fields | set(props))
+    assert {"clockFont", "showSeconds", "alwaysShowSeconds", "nightColorTheme"} <= fields
     for key, default, options in (
         ("bottomStyle", "2", ["settings_dots", "settings_blended", "settings_lines_highest_contrast"]),
         ("bottomSize", "0", ["bottom_large", "bottom_small"]),
@@ -46,8 +51,14 @@ def verify_settings():
     assert {int(x.get("value")): x.text for x in top} == {
         4: "@Strings.top_rows", 3: "@Strings.top_large", 0: "@Strings.settings_two_small_data",
         1: "@Strings.settings_two_small_data_fields", 2: "@Strings.settings_histogram_graph"}
+    default = ET.parse(ROOT / "resources/strings/strings.xml").getroot()
+    keys = {(e.get("id"), e.get("scope")) for e in default}
     for p in ROOT.glob("resources*/**/strings.xml"):
-        strings = {e.get("id"): e.text for e in ET.parse(p).getroot()}
+        localized = ET.parse(p).getroot()
+        extra = {(e.get("id"), e.get("scope")) for e in localized} - keys
+        assert not extra, (p, extra)
+        assert not re.search(r"AMOLED|\bAOD\b|Always On", p.read_text(), re.I), p
+        strings = {e.get("id"): e.text for e in localized}
         assert strings["AppName"] == "Crisp34 MIP" and strings["top_large"]
         assert strings["top_rows"] and strings["top_center"]
         for key in ("LABEL_DAWN_1", "LABEL_DUSK_1"):

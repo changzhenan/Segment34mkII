@@ -18,8 +18,6 @@
     <property id="sunriseFieldShows" type="number">39</property>
     <property id="sunsetFieldShows" type="number">40</property>
     <property id="histogramData" type="number">0</property>
-    <property id="clockOutlineStyle" type="number">0</property>
-    <property id="clockGradientOverlay" type="number">0</property>
     <property id="clockFont" type="number">0</property>
     <property id="showClockBg" type="boolean">true</property>
     <property id="showDataBg" type="boolean">true</property>
@@ -38,13 +36,9 @@
     <property id="fourthValueShows" type="number">-2</property>
     <property id="bottomFieldShows" type="number">17</property>
     <property id="bottomField2Shows" type="number">-2</property>
-    <property id="aodStyle" type="number">1</property>
-    <property id="aodFieldShows" type="number">-1</property>
-    <property id="aodRightFieldShows" type="number">-2</property>
     <property id="dateFieldShows" type="number">-1</property>
     <property id="leftBarShows" type="number">1</property>
     <property id="rightBarShows" type="number">2</property>
-    <property id="aodAlignment" type="number">0</property>
     <property id="dateAlignment" type="number">0</property>
     <property id="bottomFieldAlignment" type="number">2</property>
     <property id="bottomFieldLabelAlignment" type="number">0</property>

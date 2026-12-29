@@ -51,7 +51,7 @@ class Segment34View extends WatchUi.WatchFace {
     hidden var fontTinyData as WatchUi.FontResource?;
     hidden var fontSmallData as WatchUi.FontResource?;
     hidden var fontLargeData as WatchUi.FontResource?;
-    hidden var fontAODData as WatchUi.FontResource?;
+    (:AMOLED) hidden var fontAODData as WatchUi.FontResource?;
     hidden var fontBottomData as WatchUi.FontResource?;
     hidden var fontBattery as WatchUi.FontResource?;
     hidden var cachedDayOfWeek as Number = -1;
@@ -69,7 +69,7 @@ class Segment34View extends WatchUi.WatchFace {
     (:Square) hidden var bottomFiveYOriginal as Number = 0;
 
     hidden var drawGradient as BitmapResource?;
-    hidden var drawAODPattern as BitmapResource?;
+    (:AMOLED) hidden var drawAODPattern as BitmapResource?;
     
     public var infoMessage as String = "";
     public var nightModeOverride as Number = -1;
@@ -105,7 +105,7 @@ class Segment34View extends WatchUi.WatchFace {
     hidden var propNightThemeActivation as Number = 0;
     hidden var propColorOverride as String = "";
     hidden var propClockOutlineStyle as Number = 0;
-    hidden var propClockGradientOverlay as Number = 0;
+    (:AMOLED) hidden var propClockGradientOverlay as Number = 0;
     hidden var propClockFont as Number = 0;
     hidden var propBatteryVariant as Number = 3;
     hidden var propShowSeconds as Boolean = true;
@@ -118,13 +118,11 @@ class Segment34View extends WatchUi.WatchFace {
     hidden var propUpdateFreq as Number = 5;
     hidden var propShowClockBg as Boolean = true;
     hidden var propShowDataBg as Boolean = false;
-    hidden var propAodStyle as Number = 1;
-    hidden var propAodFieldShows as Number = -1;
-    hidden var propAodRightFieldShows as Number = -2;
+    (:AMOLED) hidden var propAodStyle as Number = 1;
     hidden var propDateFieldShows as Number = -1;
     hidden var propBottomFieldShows as Number = 17;
     (:Square) hidden var propBottomField2Shows as Number = -2;
-    hidden var propAodAlignment as Number = 0;
+    (:AMOLED) hidden var propAodAlignment as Number = 0;
     hidden var propDateAlignment as Number = 0;
     hidden var propBottomFieldAlignment as Number = 2;
     hidden var propBottomFieldLabelAlignment as Number = 0;
@@ -286,6 +284,7 @@ class Segment34View extends WatchUi.WatchFace {
         fontSmallData = Application.loadResource(selectedRes);
     }
 
+    (:AMOLED)
     hidden function loadAODGraphics() as Void {
         if(propClockGradientOverlay == 0 or propClockGradientOverlay == 2) {
             drawGradient = Application.loadResource(Rez.Drawables.gradient) as BitmapResource;
@@ -677,8 +676,6 @@ class Segment34View extends WatchUi.WatchFace {
         values[:dataIcon1] = getIconState(propIcon1);
         values[:dataIcon2] = getIconState(propIcon2);
         values[:dataBattery] = getBattData();
-        values[:dataAODLeft] = getValueByType(propAodFieldShows, 10);
-        values[:dataAODRight] = getValueByType(propAodRightFieldShows, 5);
         values[:dataLeftBar] = getBarData(propLeftBarShows);
         values[:dataRightBar] = getBarData(propRightBarShows);
 
@@ -971,27 +968,12 @@ class Segment34View extends WatchUi.WatchFace {
         }
 
         // Draw Clock
-        if(propClockOutlineStyle != 5) {
+        if(propShowClockBg) {
             dc.setColor(themeColors[clockBg], Graphics.COLOR_TRANSPARENT);
-            if(propShowClockBg and !aod) {
-                dc.drawText(baseX, baseY, fontClock, clockBgText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-            }
-            dc.setColor(themeColors[clock], Graphics.COLOR_TRANSPARENT);
-            dc.drawText(baseX, baseY, fontClock, values[:dataClock], Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-
-            // Draw clock gradient
-            if(drawGradient != null and themeColors[bg] == 0x000000 and !aod) {
-                dc.drawBitmap(centerX - halfClockWidth, baseY - halfClockHeight, drawGradient);
-            }
+            dc.drawText(baseX, baseY, fontClock, clockBgText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
-
-        if(propClockOutlineStyle == 2 or propClockOutlineStyle == 3 or propClockOutlineStyle == 5) {
-            if(fontClockOutline != null) { // Someone has only bothered to draw this font for AMOLED sizes
-                // Draw outline
-                dc.setColor(themeColors[outline], Graphics.COLOR_TRANSPARENT);
-                dc.drawText(baseX, baseY, fontClockOutline, values[:dataClock], Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-            }
-        }
+        dc.setColor(themeColors[clock], Graphics.COLOR_TRANSPARENT);
+        dc.drawText(baseX, baseY, fontClock, values[:dataClock], Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         // Draw stress and body battery bars
         drawSideBars(dc, values);
@@ -1541,8 +1523,6 @@ class Segment34View extends WatchUi.WatchFace {
         propNightTheme = p.getValue("nightColorTheme") as Number;
         propNightThemeActivation = p.getValue("nightThemeActivation") as Number;
         propColorOverride = p.getValue("colorOverride") as String;
-        propClockOutlineStyle = p.getValue("clockOutlineStyle") as Number;
-        propClockGradientOverlay = p.getValue("clockGradientOverlay") as Number;
         propClockFont = p.getValue("clockFont") as Number;
 
         propTopPartShows = p.getValue("topPartShows") as Number;
@@ -1571,10 +1551,6 @@ class Segment34View extends WatchUi.WatchFace {
         propUpdateFreq = p.getValue("updateFreq") as Number;
         propShowClockBg = p.getValue("showClockBg") as Boolean;
         propShowDataBg = p.getValue("showDataBg") as Boolean;
-        propAodStyle = p.getValue("aodStyle") as Number;
-        propAodFieldShows = p.getValue("aodFieldShows") as Number;
-        propAodRightFieldShows = p.getValue("aodRightFieldShows") as Number;
-        propAodAlignment = p.getValue("aodAlignment") as Number;
         propDateAlignment = p.getValue("dateAlignment") as Number;
         propBottomFieldAlignment = p.getValue("bottomFieldAlignment") as Number;
         propBottomFieldLabelAlignment = p.getValue("bottomFieldLabelAlignment") as Number;

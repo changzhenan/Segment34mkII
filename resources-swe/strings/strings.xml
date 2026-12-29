@@ -223,12 +223,12 @@
     <string id="settings_white_on_blue" scope="settings">Vit på blå</string>
     <string id="settings_white_on_orange" scope="settings">Vit på orange</string>
     <string id="settings_white_on_black" scope="settings">Vit på svart</string>
-    <string id="settings_black_on_white" scope="settings">Svart på vit (rekommenderas ej för AMOLED)</string>
-    <string id="settings_red_on_white" scope="settings">Röd på vit (rekommenderas ej för AMOLED)</string>
-    <string id="settings_blue_on_white" scope="settings">Blå på vit (rekommenderas ej för AMOLED)</string>
-    <string id="settings_green_on_white" scope="settings">Grön på vit (rekommenderas ej för AMOLED)</string>
-    <string id="settings_orange_on_white" scope="settings">Orange på vit (rekommenderas ej för AMOLED)</string>
-    <string id="settings_purple_on_white" scope="settings">Lila på vit (rekommenderas ej för AMOLED)</string>
+    <string id="settings_black_on_white" scope="settings">Svart på vit</string>
+    <string id="settings_red_on_white" scope="settings">Röd på vit</string>
+    <string id="settings_blue_on_white" scope="settings">Blå på vit</string>
+    <string id="settings_green_on_white" scope="settings">Grön på vit</string>
+    <string id="settings_orange_on_white" scope="settings">Orange på vit</string>
+    <string id="settings_purple_on_white" scope="settings">Lila på vit</string>
     <string id="settings_custom_colors" scope="settings">Anpassade färger, se FAQ 1.2.0 för detaljer</string>
     <string id="settings_custom_colors_faq" scope="settings">Anpassade färger, se FAQ för detaljer</string>
     <string id="settings_night_color_theme" scope="settings">Natt färgtema</string>
@@ -239,13 +239,6 @@
     <string id="settings_from_sunset_sunrise" scope="settings">Från solnedgång till soluppgång (kräver väderdata)</string>
     <string id="settings_custom_colors_read" scope="settings">Anpassade färger, läs FAQ först</string>
     <string id="settings_enter_13_values" scope="settings">Ange 13 värden separerade med mellanslag, #FFFFFF format eller -</string>
-    <string id="settings_clock_outline_style" scope="settings">Klocka konturstil (endast AMOLED)</string>
-    <string id="settings_filled_numbers_no_outline" scope="settings">Fyllda siffror ingen kontur, samma i AOD</string>
-    <string id="settings_filled_numbers_no_outline_aod" scope="settings">Fyllda siffror ingen kontur, endast kontur i AOD</string>
-    <string id="settings_filled_numbers_no_outline_filled" scope="settings">Fyllda siffror ingen kontur, fylld med konturfärg i AOD</string>
-    <string id="settings_filled_numbers_with_outline" scope="settings">Fyllda siffror med kontur, samma i AOD</string>
-    <string id="settings_filled_numbers_with_outline_aod" scope="settings">Fyllda siffror med kontur, endast kontur i AOD</string>
-    <string id="settings_filled_numbers_plain" scope="settings">Fyllda siffror ingen kontur, ingen gradient i AOD (bättre för rödskift)</string>
     <string id="settings_update_frequency" scope="settings">Uppdateringsfrekvens för data</string>
     <string id="settings_every_minute" scope="settings">Varje minut</string>
     <string id="settings_every_5_seconds" scope="settings">Var 5:e sekund</string>
@@ -376,9 +369,6 @@
     <string id="settings_bluetooth_just_when_off" scope="settings">Bluetooth (bara när av)</string>
     <string id="settings_move_bar" scope="settings">Rörelseindikator</string>
     <string id="settings_right_icon_indicates" scope="settings">Höger ikon indikerar:</string>
-    <string id="settings_always_on_below" scope="settings">Alltid-på (under klocka):</string>
-    <string id="settings_second_always_on" scope="settings">Andra alltid-på-fält (till höger):</string>
-    <string id="settings_text_alignment_always" scope="settings">Textjustering för alltid-på-rad (under klocka):</string>
     <string id="settings_left" scope="settings">Vänster</string>
     <string id="settings_center" scope="settings">Centrera</string>
     <string id="settings_text_alignment_date" scope="settings">Textjustering för datum:</string>

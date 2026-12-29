@@ -23,6 +23,8 @@ Offline renders with sample values and background dots disabled. 图片为关闭
 
 底部首次安装即为 **Lines (highest contrast)** 和 **Large**。如需隐藏底纹，可关闭 **Show data fields background**。两档字号都支持三种样式。底部标签、数据项和顶部布局彼此独立。
 
+MIP 设置保留白底配色、夜间主题和休眠秒数开关（默认关闭）。已移除 AMOLED 专用的常亮显示、时钟描边和渐变选项。
+
 ## Build and verification
 
 Install the Connect IQ SDK and both device profiles. Put the SDK bin directory on PATH and set CIQ_DEV_KEY to your private signing key outside the repository. The offline checks use Python 3 and Pillow.

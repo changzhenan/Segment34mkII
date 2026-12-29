@@ -7,5 +7,16 @@ for device in fr255 fr255m; do
     monkeyc -f monkey.jungle -d "$device" -y "$CIQ_DEV_KEY" -l 2 -r -o "bin/Crisp34-$device.prg"
     monkeyc -f monkey.jungle -d "$device" -y "$CIQ_DEV_KEY" -l 2 -t -o "bin/Crisp34-$device-test.prg"
 done
-monkeyc -f monkey.jungle -y "$CIQ_DEV_KEY" -l 2 -r -e -o bin/Crisp34-MIP.iq
+# The IQ archive includes debug source paths even with -r. Export from a
+# temporary source tree so the signed package never includes the home path.
+stage=$(mktemp -d /tmp/crisp34.XXXXXXXX)
+trap 'rm -rf "$stage"' EXIT
+cp -R manifest.xml monkey.jungle source resources resources-* disp-resources "$stage/"
+key=$(cd "$(dirname "$CIQ_DEV_KEY")" && pwd)/$(basename "$CIQ_DEV_KEY")
+(
+    cd "$stage"
+    mkdir bin
+    monkeyc -f monkey.jungle -y "$key" -l 2 -r -e -o bin/Crisp34-MIP.iq
+)
+cp "$stage/bin/Crisp34-MIP.iq" bin/Crisp34-MIP.iq
 cp LICENSE bin/LICENSE

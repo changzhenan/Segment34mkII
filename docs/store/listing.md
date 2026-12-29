@@ -14,7 +14,7 @@
 
 ### 本版改动
 
-新增底部字体样式与字号两个选项，适用于底部各数据栏和最下方五位数栏。首次安装默认使用实线大字。顶部新增三行单字段布局和大字双栏布局。主时间和日期保留原有样式。使用独立名称、应用 ID 和图标，未增加数据权限。
+新增底部字体样式与字号两个选项，适用于底部各数据栏和最下方五位数栏。首次安装默认使用实线大字。顶部新增三行单字段布局和大字双栏布局。设置中移除了 AMOLED 专用的常亮显示、描边和渐变选项。主时间和日期保留原有样式。使用独立名称、应用 ID 和图标，未增加数据权限。
 
 ## English description
 
@@ -30,4 +30,4 @@ This independent edition is based on Segment34 MkII by ludw. It installs separat
 
 ### What's new
 
-Two new controls change the style and size of the lower data values, including the five-digit field. The default is Lines with Large digits. Choose the default three-row layout or two large fields without weather rows. The clock and date keep their original styling. The new app has its own icon and requires no additional permissions.
+Two new controls change the style and size of the lower data values, including the five-digit field. The default is Lines with Large digits. Choose the default three-row layout or two large fields without weather rows. The MIP settings omit AMOLED-only display, outline and gradient controls. The clock and date keep their original styling. The new app has its own icon and requires no additional permissions.

@@ -223,12 +223,12 @@
     <string id="settings_white_on_blue" scope="settings">Weiß auf Blau</string>
     <string id="settings_white_on_orange" scope="settings">Weiß auf Orange</string>
     <string id="settings_white_on_black" scope="settings">Weiß auf Schwarz</string>
-    <string id="settings_black_on_white" scope="settings">Schwarz auf Weiß (nicht empf. für AMOLED)</string>
-    <string id="settings_red_on_white" scope="settings">Rot auf Weiß (nicht empf. für AMOLED)</string>
-    <string id="settings_blue_on_white" scope="settings">Blau auf Weiß (nicht empf. für AMOLED)</string>
-    <string id="settings_green_on_white" scope="settings">Grün auf Weiß (nicht empf. für AMOLED)</string>
-    <string id="settings_orange_on_white" scope="settings">Orange auf Weiß (nicht empf. für AMOLED)</string>
-    <string id="settings_purple_on_white" scope="settings">Lila auf Weiß (nicht empf. für AMOLED)</string>
+    <string id="settings_black_on_white" scope="settings">Schwarz auf Weiß</string>
+    <string id="settings_red_on_white" scope="settings">Rot auf Weiß</string>
+    <string id="settings_blue_on_white" scope="settings">Blau auf Weiß</string>
+    <string id="settings_green_on_white" scope="settings">Grün auf Weiß</string>
+    <string id="settings_orange_on_white" scope="settings">Orange auf Weiß</string>
+    <string id="settings_purple_on_white" scope="settings">Lila auf Weiß</string>
     <string id="settings_custom_colors" scope="settings">Benutzerdef. Farben, siehe FAQ 1.2.0</string>
     <string id="settings_custom_colors_faq" scope="settings">Benutzerdef. Farben, siehe FAQ</string>
     <string id="settings_night_color_theme" scope="settings">Nacht-Farbschema</string>
@@ -239,13 +239,6 @@
     <string id="settings_from_sunset_sunrise" scope="settings">Von Sonnenuntergang bis Sonnenaufgang (benötigt Wetterdaten)</string>
     <string id="settings_custom_colors_read" scope="settings">Benutzerdef. Farben, erst FAQ lesen</string>
     <string id="settings_enter_13_values" scope="settings">13 Werte getrennt durch Leerzeichen, #FFFFFF Format oder -</string>
-    <string id="settings_clock_outline_style" scope="settings">Uhr-Kontur-Stil (nur AMOLED)</string>
-    <string id="settings_filled_numbers_no_outline" scope="settings">Gefüllte Zahlen keine Kontur, gleich im AOD</string>
-    <string id="settings_filled_numbers_no_outline_aod" scope="settings">Gefüllte Zahlen keine Kontur, nur Kontur im AOD</string>
-    <string id="settings_filled_numbers_no_outline_filled" scope="settings">Gefüllte Zahlen keine Kontur, gefüllt mit Konturfarbe im AOD</string>
-    <string id="settings_filled_numbers_with_outline" scope="settings">Gefüllte Zahlen mit Kontur, gleich im AOD</string>
-    <string id="settings_filled_numbers_with_outline_aod" scope="settings">Gefüllte Zahlen mit Kontur, nur Kontur im AOD</string>
-    <string id="settings_filled_numbers_plain" scope="settings">Gefüllte Zahlen einfach</string>
     <string id="settings_update_frequency" scope="settings">Update-Frequenz für Daten</string>
     <string id="settings_every_minute" scope="settings">Jede Minute</string>
     <string id="settings_every_5_seconds" scope="settings">Alle 5 Sekunden</string>
@@ -372,9 +365,6 @@
     <string id="settings_bluetooth_just_when_off" scope="settings">Bluetooth (nur wenn aus)</string>
     <string id="settings_move_bar" scope="settings">Inaktivitätsstatus</string>
     <string id="settings_right_icon_indicates" scope="settings">Rechtes Icon zeigt:</string>
-    <string id="settings_always_on_below" scope="settings">Always On (unter der Uhr):</string>
-    <string id="settings_second_always_on" scope="settings">Zweites Always On Feld (rechts):</string>
-    <string id="settings_text_alignment_always" scope="settings">Textausrichtung Always On (unter Uhr):</string>
     <string id="settings_left" scope="settings">Links</string>
     <string id="settings_center" scope="settings">Mitte</string>
     <string id="settings_text_alignment_date" scope="settings">Textausrichtung Datum:</string>
@@ -450,7 +440,7 @@
     <string id="settings_week_number_offset" scope="settings">Wochennummer Offset (0 = normal)</string>
     <string id="settings_show_clock_background" scope="settings">Zeige Uhr-Hintergrund</string>
     <string id="settings_show_data_fields_background" scope="settings">Zeige Datenfeld-Hintergrund</string>
-    <string id="settings_show_notification_count" scope="settings">Zeige Benachrichtigungsanzahl</string>
+    <string id="settings_notification_field_shows" scope="settings">Benachrichtigungsfeld zeigt</string>
     <string id="settings_zeropad_hour_clock" scope="settings">Führende Null bei Stunden</string>
     <string id="settings_separator_hours_minutes" scope="settings">Trennzeichen Stunden/Minuten</string>
     <string id="settings_colon" scope="settings">:</string>

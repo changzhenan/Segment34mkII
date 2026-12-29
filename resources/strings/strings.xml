@@ -222,12 +222,12 @@
     <string id="settings_white_on_blue" scope="settings">White on blue</string>
     <string id="settings_white_on_orange" scope="settings">White on orange</string>
     <string id="settings_white_on_black" scope="settings">White on black</string>
-    <string id="settings_black_on_white" scope="settings">Black on white (not recommended for AMOLED)</string>
-    <string id="settings_red_on_white" scope="settings">Red on white (not recommended for AMOLED)</string>
-    <string id="settings_blue_on_white" scope="settings">Blue on white (not recommended for AMOLED)</string>
-    <string id="settings_green_on_white" scope="settings">Green on white (not recommended for AMOLED)</string>
-    <string id="settings_orange_on_white" scope="settings">Orange on white (not recommended for AMOLED)</string>
-    <string id="settings_purple_on_white" scope="settings">Purple on white (not recommended for AMOLED)</string>
+    <string id="settings_black_on_white" scope="settings">Black on white</string>
+    <string id="settings_red_on_white" scope="settings">Red on white</string>
+    <string id="settings_blue_on_white" scope="settings">Blue on white</string>
+    <string id="settings_green_on_white" scope="settings">Green on white</string>
+    <string id="settings_orange_on_white" scope="settings">Orange on white</string>
+    <string id="settings_purple_on_white" scope="settings">Purple on white</string>
     <string id="settings_custom_colors" scope="settings">Custom colors, see FAQ 1.2.0 for details</string>
     <string id="settings_custom_colors_faq" scope="settings">Custom colors, see FAQ for details</string>
     <string id="settings_night_color_theme" scope="settings">Night Color Theme</string>
@@ -238,19 +238,6 @@
     <string id="settings_from_sunset_sunrise" scope="settings">From Sunset to Sunrise (requires weather data)</string>
     <string id="settings_custom_colors_read" scope="settings">Custom colors, read FAQ first</string>
     <string id="settings_enter_13_values" scope="settings">Enter 13 values separated by spaces, #FFFFFF format or -</string>
-    <string id="settings_clock_outline_style" scope="settings">Clock outline style (AMOLED only)</string>
-    <string id="settings_filled_numbers_no_outline" scope="settings">Filled numbers no outline, same in AOD</string>
-    <string id="settings_filled_numbers_no_outline_aod" scope="settings">Filled numbers no outline, only outline in AOD</string>
-    <string id="settings_filled_numbers_no_outline_filled" scope="settings">Filled numbers no outline, filled using outline color in AOD</string>
-    <string id="settings_filled_numbers_with_outline" scope="settings">Filled numbers with outline, same in AOD</string>
-    <string id="settings_filled_numbers_with_outline_aod" scope="settings">Filled numbers with outline, only outline in AOD</string>
-    <string id="settings_just_outline" scope="settings">Just show the outline</string>
-    <string id="settings_filled_numbers_plain" scope="settings">Filled numbers no outline, no gradient in AOD (better for redshift)</string>
-    <string id="settings_clock_gradient_overlay" scope="settings">Clock Gradient Overlay</string>
-    <string id="settings_gradient_clock_and_aod" scope="settings">Gradient for both clock and AOD (default)</string>
-    <string id="settings_gradient_aod_only" scope="settings">No gradient for clock, gradient in AOD</string>
-    <string id="settings_gradient_clock_only" scope="settings">Gradient for clock, no gradient in AOD</string>
-    <string id="settings_gradient_none" scope="settings">No gradients</string>
     <string id="settings_clock_font" scope="settings">Clock Font</string>
     <string id="settings_font_34_segments" scope="settings">34 Segments, default</string>
     <string id="settings_font_17_segments" scope="settings">17 Segments, blockier more readable</string>
@@ -386,9 +373,6 @@
     <string id="settings_bluetooth_just_when_off" scope="settings">Bluetooth (just when off)</string>
     <string id="settings_move_bar" scope="settings">Move Bar</string>
     <string id="settings_right_icon_indicates" scope="settings">Right Icon indicates:</string>
-    <string id="settings_always_on_below" scope="settings">Always On (below clock):</string>
-    <string id="settings_second_always_on" scope="settings">Second Always On Field (to the right):</string>
-    <string id="settings_text_alignment_always" scope="settings">Text alignment for Always On line (below clock):</string>
     <string id="settings_left" scope="settings">Left</string>
     <string id="settings_center" scope="settings">Center</string>
     <string id="settings_text_alignment_date" scope="settings">Text alignment for Date:</string>
