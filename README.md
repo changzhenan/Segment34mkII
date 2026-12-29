@@ -1,3 +1,43 @@
+# Segment34 Clear · Forerunner 255 / 255 Music
+
+基于 [Segment34 MkII 4.6.2](https://github.com/ludw/Segment34mkII/tree/4a463100322ed33653c826dae702b74c04324054) 的独立 MIT 分支，面向 260×260 圆形 MIP 屏。使用独立应用 ID，保留原版 34 段主时间。其他设备请使用上游版本。
+
+| 原版布局 | Clear MIP |
+| --- | --- |
+| ![原版离线预览](docs/upstream.png) | ![新版离线预览](docs/clear.png) |
+
+图片使用示例数据和项目位图字库离线绘制。实机反射率、系统渲染和模拟器效果可能不同。
+
+- 黑底白字，默认关闭主时间残影和数据底纹。黄色标记日期与标签，青色标记右侧进度。
+- 日出日落从 8 像素增至 14 像素，天气、日期和秒数使用双像素笔画。休眠时隐藏秒数。两行默认天气都不可用时，改用可读取的手表电量与步数目标进度。
+- 下方标签从 5 像素增至 8 像素，数值从 20 像素点阵换成 22 像素实心字。默认三栏依次为心率、身体电量、压力，最下方显示当日步数和手表电量条。左右侧条分别表示步数目标进度和身体电量。
+- 保留字段、主题及布局配置。数字放不下时先缩小，仍然超宽或缺失时显示 `--`。侧载使用内置默认值，手机端设置的可用性取决于安装方式。
+
+## 构建与验证
+
+需要 Connect IQ SDK、对应设备包以及仓库外的开发者签名密钥。将 SDK 的 bin 目录加入 PATH，并将环境变量 CIQ_DEV_KEY 指向私钥。Music 版将命令中的 fr255 改为 fr255m。
+
+```sh
+mkdir -p bin
+monkeyc -f monkey.jungle -d fr255 -l 2 -r -o bin/Segment34Clear.prg -y "$CIQ_DEV_KEY"
+monkeyc -f monkey.jungle -d fr255 -l 2 -t -o bin/clear-test.prg -y "$CIQ_DEV_KEY"
+# 启动 Connect IQ Simulator 后运行
+monkeydo bin/clear-test.prg fr255 -t
+```
+
+只将对应机型构建成功的 Segment34Clear.prg 复制到手表 GARMIN/APPS 目录。省略设备参数生成的通用包仅供编译检查。
+
+字库已随源码提供。重新生成和检查预览需要 Python 3 与 Pillow。
+
+```sh
+python3 tools/font-gen/clear.py
+python3 tools/font-gen/verify.py
+```
+
+以下是上游原版说明，商店链接、截图及设备列表均指原版。
+
+---
+
 # Segment34 MkII
 A watchface for Garmin watches with a 34 Segment display
 

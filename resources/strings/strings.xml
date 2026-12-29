@@ -1,5 +1,7 @@
 <strings>
-    <string id="AppName">Segment34 MkII</string>
+    <string id="settings_clear_theme" scope="settings">Clear MIP</string>
+    <string id="settings_clear_text" scope="settings">Solid bold</string>
+    <string id="AppName">Segment34 Clear</string>
 
     <string id="UNIT_KCAL">KCAL</string>
     <string id="UNIT_M">M</string>
@@ -119,7 +121,7 @@
     <string id="LABEL_ALTM_3">ALTITUDE M</string>
     <string id="LABEL_STRESS">STRESS:</string>
     <string id="LABEL_ALTFT_3">ALTITUDE FT</string>
-    <string id="LABEL_BBAT_1">B BAT</string>
+    <string id="LABEL_BBAT_1">B.BAT</string>
     <string id="LABEL_BBAT_2">BODY BATT</string>
     <string id="LABEL_BBAT_3">BODY BATTERY</string>
     <string id="LABEL_STEPS">STEPS:</string>
@@ -165,9 +167,9 @@
     <string id="LABEL_SUNINT_3">SUN INTENSITY</string>
     <string id="LABEL_TEMP_1">TEMP</string>
     <string id="LABEL_STEMP_3">SENSOR TEMP</string>
-    <string id="LABEL_DAWN_1">S RISE</string>
+    <string id="LABEL_DAWN_1">RISE</string>
     <string id="LABEL_DAWN_2">SUNRISE</string>
-    <string id="LABEL_DUSK_1">S SET</string>
+    <string id="LABEL_DUSK_1">SET</string>
     <string id="LABEL_DUSK_2">SUNSET</string>
     <string id="LABEL_ALARM_1">ALARM</string>
     <string id="LABEL_ALARM_2">ALARMS</string>
@@ -324,10 +326,10 @@
     <string id="settings_stress_history" scope="settings">Stress history</string>
     <string id="settings_stress_rest_orange_blue" scope="settings">Stress/rest (orange/blue)</string>
     <string id="settings_temperature_sensor_history" scope="settings">Temperature sensor history</string>
-    <string id="settings_small_font_variant" scope="settings">Small dot matrix font variant:</string>
+    <string id="settings_small_font_variant" scope="settings">Weather and date font</string>
     <string id="settings_dots" scope="settings">Dots</string>
     <string id="settings_blended" scope="settings">Blended</string>
-    <string id="settings_lines_highest_contrast" scope="settings">Lines (highest contrast)</string>
+    <string id="settings_lines_highest_contrast" scope="settings">Lines</string>
     <string id="settings_line_1_above_clock" scope="settings">Line 1 above clock shows:</string>
     <string id="settings_date" scope="settings">Date</string>
     <string id="settings_temperature_wind_feels" scope="settings">Temperature, Wind, Feels like</string>

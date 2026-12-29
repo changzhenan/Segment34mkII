@@ -2,6 +2,7 @@
 
     <setting propertyKey="@Properties.colorTheme" title="@Strings.settings_color_theme">
         <settingConfig type="list">
+            <listEntry value="24">@Strings.settings_clear_theme</listEntry>
             <listEntry value="0">@Strings.settings_yellow_on_turquoise</listEntry>
             <listEntry value="8">@Strings.settings_yellow_on_blue</listEntry>
             <listEntry value="1">@Strings.settings_hot_pink</listEntry>
@@ -33,6 +34,7 @@
     <setting propertyKey="@Properties.nightColorTheme" title="@Strings.settings_night_color_theme">
         <settingConfig type="list">
             <listEntry value="-1">@Strings.settings_no_change</listEntry>
+            <listEntry value="24">@Strings.settings_clear_theme</listEntry>
             <listEntry value="0">@Strings.settings_yellow_on_turquoise</listEntry>
             <listEntry value="8">@Strings.settings_yellow_on_blue</listEntry>
             <listEntry value="1">@Strings.settings_hot_pink</listEntry>
@@ -248,6 +250,7 @@
 
     <setting propertyKey="@Properties.smallFontVariant" title="@Strings.settings_small_font_variant">
             <settingConfig type="list">
+                <listEntry value="3">@Strings.settings_clear_text</listEntry>
                 <listEntry value="0">@Strings.settings_dots</listEntry>
                 <listEntry value="1">@Strings.settings_blended</listEntry>
                 <listEntry value="2">@Strings.settings_lines_highest_contrast</listEntry>
@@ -1197,10 +1200,6 @@
     </setting>
 
     <setting propertyKey="@Properties.showSeconds" title="@Strings.settings_show_seconds_active">
-        <settingConfig type="boolean" />
-    </setting>
-
-    <setting propertyKey="@Properties.alwaysShowSeconds" title="@Strings.settings_show_seconds_inactive">
         <settingConfig type="boolean" />
     </setting>
 
