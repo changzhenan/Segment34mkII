@@ -385,6 +385,21 @@
         </settingConfig>
     </setting>
 
+    <setting propertyKey="@Properties.bottomStyle" title="@Strings.bottom_style">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.settings_dots</listEntry>
+            <listEntry value="1">@Strings.settings_blended</listEntry>
+            <listEntry value="2">@Strings.settings_lines_highest_contrast</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.bottomSize" title="@Strings.bottom_size">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.bottom_large</listEntry>
+            <listEntry value="1">@Strings.bottom_small</listEntry>
+        </settingConfig>
+    </setting>
+
     <setting propertyKey="@Properties.fieldLayout" title="@Strings.settings_bottom_field_layout">
         <settingConfig type="list">
             <listEntry value="0">@Strings.settings_auto_default_layout</listEntry>
@@ -1211,5 +1226,8 @@
                 <listEntry value="2">@Strings.settings_hide_top_labels</listEntry>
                 <listEntry value="3">@Strings.settings_hide_bottom_labels</listEntry>
             </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.upstreamCredit" title="Crisp34 MIP" prompt="@Strings.mit_notice">
+        <settingConfig type="alphaNumeric" readonly="true" />
     </setting>
 </settings>

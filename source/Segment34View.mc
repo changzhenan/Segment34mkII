@@ -11,8 +11,8 @@ using Toybox.Position;
 class Segment34View extends WatchUi.WatchFace {
 
     hidden var visible as Boolean = true;
-    hidden var screenHeight as Number;
-    hidden var screenWidth as Number;
+    hidden var screenHeight as Number = 0;
+    (:initialized) hidden var screenWidth as Number;
     (:initialized) hidden var clockHeight as Number;
     (:initialized) hidden var clockWidth as Number;
     (:initialized) hidden var labelHeight as Number;
@@ -24,10 +24,10 @@ class Segment34View extends WatchUi.WatchFace {
     (:initialized) hidden var bottomDataWidth as Number;
     (:initialized) hidden var baseX as Number;
     (:initialized) hidden var baseY as Number;
-    hidden var centerX as Number;
-    hidden var centerY as Number;
-    hidden var marginX as Number;
-    hidden var marginY as Number;
+    (:initialized) hidden var centerX as Number;
+    (:initialized) hidden var centerY as Number;
+    (:initialized) hidden var marginX as Number;
+    (:initialized) hidden var marginY as Number;
     hidden var halfMarginY as Number = 0;
     hidden var halfClockHeight as Number = 0;
     hidden var halfClockWidth as Number = 0;
@@ -42,7 +42,7 @@ class Segment34View extends WatchUi.WatchFace {
     hidden var histogramTargetWidth as Number = 40;
 
     hidden var fontMoon as WatchUi.FontResource?;
-    hidden var fontIcons as WatchUi.FontResource;
+    (:initialized) hidden var fontIcons as WatchUi.FontResource;
     hidden var fontClock as WatchUi.FontResource?;
     hidden var fontClockOutline as WatchUi.FontResource?;
     hidden var fontLabel as WatchUi.FontResource?;
@@ -155,6 +155,8 @@ class Segment34View extends WatchUi.WatchFace {
     hidden var propWeekOffset as Number = 0;
     hidden var propLabelVisibility as Number = 0;
     hidden var propSmallFontVariant as Number = 0;
+    hidden var bottomStyle as Number = 2;
+    hidden var smallBottom as Boolean = false;
     hidden var propStressDynamicColor as Boolean = false;
 
     // Cached Labels
@@ -212,15 +214,17 @@ class Segment34View extends WatchUi.WatchFace {
 
         if(System.getDeviceSettings() has :requiresBurnInProtection) { canBurnIn = System.getDeviceSettings().requiresBurnInProtection; }
 
-        screenHeight = Toybox.System.getDeviceSettings().screenHeight;
-        screenWidth = Toybox.System.getDeviceSettings().screenWidth;
-        fontIcons = Application.loadResource(Rez.Fonts.icons);
+        hasComplications = Toybox has :Complications;
+    }
+
+    function onLayout(dc as Dc) as Void {
+        screenHeight = dc.getHeight();
+        screenWidth = dc.getWidth();
+        fontIcons = Application.loadResource(Rez.Fonts.icons) as FontResource;
         centerX = Math.round(screenWidth / 2);
         centerY = Math.round(screenHeight / 2);
         marginY = Math.round(screenHeight / 30);
         marginX = Math.round(screenWidth / 20);
-        hasComplications = Toybox has :Complications;
-
         reloadSettings();
     }
 
@@ -324,7 +328,7 @@ class Segment34View extends WatchUi.WatchFace {
         }
         fontTinyData = Application.loadResource(Rez.Fonts.smol);
         loadSmallFont(Rez.Fonts.led_small, Rez.Fonts.led_small_readable, Rez.Fonts.led_small_lines);
-        fontLargeData = Application.loadResource(Rez.Fonts.led);
+        fontLargeData = Application.loadResource(BottomFont.resource(bottomStyle, smallBottom)) as FontResource;
         fontBottomData = fontLargeData;
         fontLabel = Application.loadResource(Rez.Fonts.xsmol);
         fontBattery = fontTinyData;
@@ -336,8 +340,9 @@ class Segment34View extends WatchUi.WatchFace {
         tinyDataHeight = 8;
         smallDataHeight = 13;
         largeDataHeight = 20;
-        largeDataWidth = 18;
-        bottomDataWidth = 18;
+        // Keep the original row height and cell centers when switching size.
+        largeDataWidth = BottomFont.advance(smallBottom);
+        bottomDataWidth = largeDataWidth;
 
         baseX = centerX + 1;
         baseY = centerY - smallDataHeight - 1;
@@ -655,7 +660,7 @@ class Segment34View extends WatchUi.WatchFace {
         values[:dataLeftBar] = getBarData(propLeftBarShows);
         values[:dataRightBar] = getBarData(propRightBarShows);
 
-        if(!infoMessage.length() == 0) {
+        if(infoMessage.length() != 0) {
             values[:dataBelow] = infoMessage;
             infoMessage = ""; 
         }
@@ -670,10 +675,6 @@ class Segment34View extends WatchUi.WatchFace {
         return values;
     }
 
-    // Load your resources here
-    function onLayout(dc as Dc) as Void {
-    }
-
     // Called when this View is brought to the foreground.
     // Restore the state of this View and prepare it to be shown.
     // This includes loading resources into memory.
@@ -685,7 +686,7 @@ class Segment34View extends WatchUi.WatchFace {
 
     // Update the view
     function onUpdate(dc as Dc) as Void {
-        if(!visible) { return; }
+        if(!visible or screenHeight == 0) { return; }
 
         var now = Time.Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         var unix_timestamp = Time.now().value();
@@ -745,6 +746,7 @@ class Segment34View extends WatchUi.WatchFace {
     }
 
     function onSettingsChanged() as Void {
+        if(screenHeight == 0) { return; }
         reloadSettings();
         lastUpdate = null;
         lastSlowUpdate = null;
@@ -1179,13 +1181,16 @@ class Segment34View extends WatchUi.WatchFace {
         if((propLabelVisibility == 0 or propLabelVisibility == 2) and !(label == null)) {
             dc.setColor(themeColors[fieldLbl], Graphics.COLOR_TRANSPARENT);
             if(propBottomFieldLabelAlignment == 0) {
-                dc.drawText(x - half_bg_width + adjX, y, fontLabel, label, Graphics.TEXT_JUSTIFY_LEFT);
+                // Changing the value size should never move the labels.
+                var labelLeft = x - (BottomFont.advance(false) * width / 2) + adjX;
+                dc.drawText(labelLeft, y, fontLabel, label, Graphics.TEXT_JUSTIFY_LEFT);
             } else {
                 dc.drawText(x, y, fontLabel, label, Graphics.TEXT_JUSTIFY_CENTER);
             }
             data_y += labelHeight + labelMargin;
         }
 
+        data_y += BottomFont.inset(largeDataHeight, smallBottom);
         if(propShowDataBg) {
             dc.setColor(themeColors[fieldBg], Graphics.COLOR_TRANSPARENT);
             dc.drawText(x - half_bg_width + adjX, data_y, font, valueBg, Graphics.TEXT_JUSTIFY_LEFT);
@@ -1493,6 +1498,8 @@ class Segment34View extends WatchUi.WatchFace {
         propTzName2 = p.getValue("tzName2") as String;
         propWeekOffset = p.getValue("weekOffset") as Number;
         propSmallFontVariant = p.getValue("smallFontVariant") as Number;
+        bottomStyle = p.getValue("bottomStyle") as Number;
+        smallBottom = p.getValue("bottomSize") == 1;
         propStressDynamicColor = p.getValue("stressDynamicColor") as Boolean;
 
         nightMode = null; // force update color theme

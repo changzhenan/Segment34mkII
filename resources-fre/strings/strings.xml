@@ -1,5 +1,5 @@
 <strings>
-    <string id="AppName">Segment34 MkII</string>
+    <string id="AppName">Crisp34 MIP</string>
 
     <string id="UNIT_KCAL">KCAL</string>
     <string id="UNIT_M">M</string>
@@ -473,4 +473,8 @@
     <string id="settings_temperature_uv_wind" scope="settings">Température, Indice UV, Vent</string>
     <string id="settings_cgm_glucose_trend" scope="settings">CGM Glycémie + Tendance</string>
     <string id="settings_cgm_age" scope="settings">CGM Âge (minutes)</string>
+    <string id="bottom_style" scope="settings">Style des chiffres du bas</string>
+    <string id="bottom_size" scope="settings">Taille des chiffres du bas</string>
+    <string id="bottom_large" scope="settings">Grande</string>
+    <string id="bottom_small" scope="settings">Petite</string>
 </strings>

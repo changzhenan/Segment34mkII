@@ -4,3 +4,13 @@ bin
 .vscode
 build_devices.sh
 release
+*.der
+*.pem
+*.key
+.env*
+*.prg
+*.iq
+*.debug.xml
+*.fit
+mir/
+__pycache__/

@@ -27,6 +27,9 @@
     <property id="batteryVariant" type="number">3</property>
     <property id="weatherLine1Shows" type="number">49</property>
     <property id="weatherLine2Shows" type="number">50</property>
+    <property id="bottomStyle" type="number">2</property>
+    <property id="bottomSize" type="number">0</property>
+    <property id="upstreamCredit" type="string">Segment34 MkII / MIT</property>
     <property id="fieldLayout" type="number">0</property>
     <property id="leftValueShows" type="number">6</property>
     <property id="middleValueShows" type="number">10</property>

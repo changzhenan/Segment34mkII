@@ -1,5 +1,5 @@
 <strings>
-    <string id="AppName">Segment34 MkII</string>
+    <string id="AppName">Crisp34 MIP</string>
 
     <string id="UNIT_KCAL">KCAL</string>
     <string id="UNIT_M">M</string>
@@ -469,4 +469,8 @@
     <string id="settings_text_alignment_bottom_labels" scope="settings">Textausrichtung untere Feld-Beschriftungen:</string>
     <string id="settings_temperature_uv_precipitation" scope="settings">Temp, UV Index, Regenwahrsch.</string>
     <string id="settings_temperature_uv_wind" scope="settings">Temp, UV Index, Wind</string>
+    <string id="bottom_style" scope="settings">Schriftstil der unteren Felder</string>
+    <string id="bottom_size" scope="settings">Schriftgröße der unteren Felder</string>
+    <string id="bottom_large" scope="settings">Groß</string>
+    <string id="bottom_small" scope="settings">Klein</string>
 </strings>
