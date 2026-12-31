@@ -460,6 +460,7 @@
     <string id="settings_show_seconds_active" scope="settings">Show Seconds in Active mode</string>
     <string id="settings_show_seconds_inactive" scope="settings">Show seconds in Inactive mode (MIP screens only)</string>
     <string id="settings_show_stress_body_battery" scope="settings">Show Stress (orange) and Body Battery (blue) bars</string>
+    <string id="settings_stress_dynamic_color" scope="settings">Dynamic Stress Colors</string>
     <string id="settings_show_hide_labels" scope="settings">Show/Hide Labels</string>
     <string id="settings_show_all_labels" scope="settings">Show All Labels</string>
     <string id="settings_hide_all_labels" scope="settings">Hide All Labels</string>

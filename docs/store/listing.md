@@ -15,11 +15,12 @@ Crisp34 MIP 基于 ludw 的开源表盘 Segment34 MkII（GitHub 项目 ludw/Segm
 - 底部三个数据栏和最下方的五位数栏默认使用 20 px 实线数字。**Bottom field font style** 提供点阵、混合和实线三种样式，**Bottom field font size** 可选 20 px 或 13 px。关闭 **Show data fields background** 可去掉底纹。
 - 设置中移除了 AMOLED 专用的常亮显示、时钟描边和渐变选项，保留夜间主题和 MIP 休眠秒数开关。
 
-本版独立维护，可与原版同时安装，设置各自保存。设置菜单暂未提供中文翻译。日出日落和天气依赖可用的位置与天气数据，部分运动和健康指标需要设备传感器或手机同步。
+本版独立维护，可与原版同时安装，设置各自保存。设置菜单已支持简体中文与繁体中文，会根据 Connect IQ App 语言自动切换（国外用户保持英文及原有欧洲语言）；表盘屏幕标签沿用清晰等宽英文字库。日出日落和天气依赖可用的位置与天气数据，部分运动和健康指标需要设备传感器或手机同步。
 
 ### 本版改动
 
-为改善 MIP 屏上小字和点阵数字难辨的问题，顶部改用三行加粗实线字，首行只显示一个居中字段。另可选 22 px 大字双栏。底部数字默认采用 20 px 实线，支持三种样式、两档字号和可选底纹。移除 AMOLED 专用设置，保留原版主时间和日期样式，未增加数据权限。
+- 新增设置菜单简体中文与繁体中文完整翻译：国区/中文用户打开 Connect IQ 设置自动显示中文，国外用户自动显示英文及原有欧洲语言，表盘界面保持清晰英文点阵/实线字库且不增加手表内存占用。
+- 顶部默认三行加粗实线字（首行单字段居中），可选 22 px 大字双栏；底部数字默认 20 px 实线，支持点阵/混合/实线、两档字号与可选底纹。
 
 ## English description
 
@@ -36,8 +37,9 @@ Both watches have a round 260 × 260 pixel display with 64 colors. Fitting sunri
 - The three lower fields and the five-digit field at the bottom default to 20 px solid digits. Choose Dots, Blended or Lines under **Bottom field font style** and 20 px or 13 px under **Bottom field font size**. Turn off **Show data fields background** to remove the pattern.
 - The settings omit AMOLED-only always-on display, clock outline and gradient controls. Night themes and the MIP option to show seconds during sleep remain available.
 
-This edition installs alongside the original and saves its settings separately. The settings menu is not yet translated into Chinese. Sun times and weather depend on available location and weather data. Some activity and health readings require sensors or phone synchronization.
+This edition installs alongside the original and saves its settings separately. The settings menu supports Simplified and Traditional Chinese automatically based on your Connect IQ app language, while keeping English and existing European languages for international users. On-watch labels remain crisp Latin bitmap fonts. Sun times and weather depend on available location and weather data. Some activity and health readings require sensors or phone synchronization.
 
 ### What's new
 
-For easier reading on MIP screens, choose three rows of bold text with one centered top field or two large 22 px fields. Lower values default to 20 px solid digits with three styles, two sizes and optional background patterns. AMOLED-only controls have been removed. The clock and date retain their original styling. No additional data permissions are required.
+- Added complete Simplified and Traditional Chinese translations for the Connect IQ settings menu (automatically matched to your app language, with English and European languages unchanged and zero extra watch RAM).
+- Keeps three bold top rows, optional 22 px two-field top layout, and default 20 px solid bottom digits with three styles, two sizes and optional background patterns.

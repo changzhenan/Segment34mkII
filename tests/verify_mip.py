@@ -52,7 +52,9 @@ def verify_settings():
         4: "@Strings.top_rows", 3: "@Strings.top_large", 0: "@Strings.settings_two_small_data",
         1: "@Strings.settings_two_small_data_fields", 2: "@Strings.settings_histogram_graph"}
     default = ET.parse(ROOT / "resources/strings/strings.xml").getroot()
+    default_strings = {e.get("id"): e.text for e in default}
     keys = {(e.get("id"), e.get("scope")) for e in default}
+    used_settings = set(re.findall(r"@Strings\.([A-Za-z0-9_]+)", (ROOT / "resources/settings/settings.xml").read_text()))
     for p in ROOT.glob("resources*/**/strings.xml"):
         localized = ET.parse(p).getroot()
         extra = {(e.get("id"), e.get("scope")) for e in localized} - keys
@@ -62,8 +64,15 @@ def verify_settings():
         assert strings["AppName"] == "Crisp34 MIP" and strings["top_large"]
         assert strings["top_rows"] and strings["top_center"]
         for key in ("LABEL_DAWN_1", "LABEL_DUSK_1"):
-            assert sum(font("topLabel")[c][1] for c in strings[key]) <= 57
+            val = strings.get(key, default_strings[key])
+            assert sum(font("topLabel")[c][1] for c in val) <= 57
         assert all(strings["bottom_" + k] for k in ("style", "size", "large", "small"))
+        if p.parents[1].name in ("resources-zhs", "resources-zht"):
+            missing = (used_settings - {"mit_notice"}) - set(strings)
+            assert not missing, (p, sorted(missing))
+            # Watch-screen labels must stay inherited ASCII so MIP bitmap fonts never render missing glyphs.
+            non_settings = {e.get("id") for e in localized if e.get("scope") != "settings"}
+            assert non_settings == {"AppName"}, (p, non_settings)
     notice = ET.parse(ROOT / "resources/strings/strings.xml").find(".//string[@id='mit_notice']")
     assert notice.text.split() == (ROOT / "LICENSE").read_text().split()
     assert settings.find(".//setting[@prompt='@Strings.mit_notice']/settingConfig").get("readonly") == "true"

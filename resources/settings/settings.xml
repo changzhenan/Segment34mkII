@@ -804,7 +804,7 @@
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.stressDynamicColor" title="Dynamic Stress Colors">
+    <setting propertyKey="@Properties.stressDynamicColor" title="@Strings.settings_stress_dynamic_color">
         <settingConfig type="boolean" />
     </setting>
 
