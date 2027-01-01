@@ -338,8 +338,10 @@ class Segment34View extends WatchUi.WatchFace {
     hidden function loadResources() as Void {
         if(propClockFont == 0) {
             fontClock = Application.loadResource(Rez.Fonts.segments80);
-        } else {
+        } else if(propClockFont == 1) {
             fontClock = Application.loadResource(Rez.Fonts.segments80_2);
+        } else {
+            fontClock = Application.loadResource(Rez.Fonts.segments80_logo);
         }
         fontTinyData = Application.loadResource(Rez.Fonts.smol);
         loadSmallFont(Rez.Fonts.led_small, Rez.Fonts.led_small_readable, Rez.Fonts.dateBold);

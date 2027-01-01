@@ -42,8 +42,9 @@
     <string id="settings_custom_colors_read" scope="settings">自訂顏色代碼（請先閱讀 FAQ）</string>
     <string id="settings_enter_13_values" scope="settings">請輸入以空格分隔的 13 個數值，格式為 #FFFFFF 或 -</string>
     <string id="settings_clock_font" scope="settings">主時間字體</string>
-    <string id="settings_font_34_segments" scope="settings">34 段（預設）</string>
-    <string id="settings_font_17_segments" scope="settings">17 段（更粗更易讀）</string>
+    <string id="settings_font_34_segments" scope="settings">34 段（經典原版）</string>
+    <string id="settings_font_17_segments" scope="settings">17 段（塊狀易讀）</string>
+    <string id="settings_font_logo_7_segments" scope="settings">7 段斜切（Logo 同款，預設）</string>
     <string id="settings_update_frequency" scope="settings">資料更新頻率</string>
     <string id="settings_every_minute" scope="settings">每分鐘</string>
     <string id="settings_every_30_seconds" scope="settings">每 30 秒</string>

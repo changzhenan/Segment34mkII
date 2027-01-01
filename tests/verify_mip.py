@@ -44,7 +44,7 @@ def verify_settings():
         entries = [(x.get("value"), x.text) for x in setting[0].iter("listEntry")]
         assert entries == [(str(i), "@Strings." + option) for i, option in enumerate(options)]
     assert [props[k] for k in ("topPartShows", "sunriseFieldShows", "sunsetFieldShows")] == ["4", "39", "40"]
-    assert props["colorTheme"] == "11" and props["showDataBg"] == "true" and props["showClockBg"] == "true"
+    assert props["colorTheme"] == "11" and props["clockFont"] == "2" and props["showDataBg"] == "true" and props["showClockBg"] == "true"
     themes = {e.get("id"): e.text for e in ET.parse(ROOT / "disp-resources/mip/themes.xml").getroot()}
     for tid in ("theme_24", "theme_25", "theme_26", "theme_27"):
         tokens = themes[tid].split()
@@ -158,8 +158,8 @@ def preview(size, style, background, left="06:28", right="17:46", rows=None, the
             draw("topLabel", title, 130 + side*32, 27, date_col, "center")
             draw("topValue", number or "--", 130 + side*41, 43, data_val, "center")
     if show_clock_bg:
-        draw("segments80", "#####", 130, 76, clock_bg, "center")
-    draw("segments80", "16:34", 130, 76, clock_col, "center")
+        draw("segments80_logo", "#####", 130, 76, clock_bg, "center")
+    draw("segments80_logo", "16:34", 130, 76, clock_col, "center")
     d = ImageDraw.Draw(canvas)
     d.rectangle((12, 137, 15, 156), stress_col)
     d.rectangle((244, 76, 247, 156), body_col)
@@ -251,6 +251,14 @@ def verify_mip_polish():
     # Side bars (4 px wide at x=12..15 and x=244..247) stay inside the 260 px circle at y=76.
     for x in (12, 247):
         assert (x - 130) ** 2 + (76 - 130) ** 2 < 130 ** 2
+    # Logo 7-segment clock font matches segments80 cell metrics (42x80, advance 46) in crisp 1-bit.
+    lc = font("segments80_logo")
+    for c in "#0123456789:B":
+        mask, adv, dx, dy = lc[c]
+        assert mask.height == 80 and adv == 46 and mask.getbbox() and set(mask.tobytes()) <= {0, 255}
+    for c in "AP":
+        mask, adv, dx, dy = lc[c]
+        assert mask.height == 40 and adv == 46 and mask.getbbox() and set(mask.tobytes()) <= {0, 255}
 
 
 if __name__ == "__main__":

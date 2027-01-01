@@ -15,6 +15,7 @@
     <font id="segments145outline" filename="segments145outline.fnt" antialias="true" filter=" #1234567890:ABP" />
 
     <font id="segments80_2" filename="segments80_2.fnt" antialias="true" filter=" #1234567890:ABP" />
+    <font id="segments80_logo" filename="segments80_logo.fnt" antialias="false" filter=" #1234567890:ABP" />
     <font id="segments80wide_2" filename="segments80wide_2.fnt" antialias="true" filter=" #1234567890:ABP" />
     <font id="segments80narrow_2" filename="segments80narrow_2.fnt" antialias="true" filter=" #1234567890:ABP" />
     <font id="segments125_2" filename="segments125_2.fnt" antialias="true" filter=" #1234567890:ABP" />
