@@ -12,15 +12,20 @@ Crisp34 MIP 基于 ludw 的开源表盘 Segment34 MkII（GitHub 项目 ludw/Segm
 
 - 顶部默认三行，使用 16 px 加粗实线字。第一行只放一个居中字段，白天显示下一次日落（↓），夜间显示下一次日出（↑）。第二行显示温度、风向风速和降水概率，第三行显示天气状况。三行内容均可自选，长文本会缩小显示。
 - 想同时看日出和日落，可在 **Top Part shows** 切换到 22 px 大字双栏。隐藏一栏后，另一栏自动居中。也可切回带月相的经典布局。
-- 底部三个数据栏和最下方的五位数栏默认使用 20 px 实线数字。**Bottom field font style** 提供点阵、混合和实线三种样式，**Bottom field font size** 可选 20 px 或 13 px。关闭 **Show data fields background** 可去掉底纹。
+- 底部三个数据栏和最下方的五位数栏默认使用 20 px 实线数字，保留经典数码管底纹（可在设置中单独关闭主时间或数据栏底纹）。**底部字段字体样式** 提供点阵、混合和实线三种样式，**底部字段字号** 可选 20 px 或 13 px。
+- 中间日期与秒数行升级为 2 px 加粗实线字库；底部字段标签从 5 px 升级为 8 px 加粗字库；底部电池外框按深浅底自动提亮；左右压力与身体电量条加宽至 4 px 并内收防圆边裁切。
+- 默认配色切换为在 FR255 实机 MIP 屏上更稳更耐看的橙黑纯白（Orange），并新增 4 套专为 64 色 MIP 反射屏校准的高反差配色（黑底白青、黑底纯白、白底黑红、白底黑蓝），推荐白天白底黑字 + 夜间日落自动切黑底。
 - 设置中移除了 AMOLED 专用的常亮显示、时钟描边和渐变选项，保留夜间主题和 MIP 休眠秒数开关。
 
 本版独立维护，可与原版同时安装，设置各自保存。设置菜单已支持简体中文与繁体中文，会根据 Connect IQ App 语言自动切换（国外用户保持英文及原有欧洲语言）；表盘屏幕标签沿用清晰等宽英文字库。日出日落和天气依赖可用的位置与天气数据，部分运动和健康指标需要设备传感器或手机同步。
 
 ### 本版改动
 
-- 新增设置菜单简体中文与繁体中文完整翻译：国区/中文用户打开 Connect IQ 设置自动显示中文，国外用户自动显示英文及原有欧洲语言，表盘界面保持清晰英文点阵/实线字库且不增加手表内存占用。
-- 顶部默认三行加粗实线字（首行单字段居中），可选 22 px 大字双栏；底部数字默认 20 px 实线，支持点阵/混合/实线、两档字号与可选底纹。
+- 日期与秒数行升级为 14 px（2 px 粗笔画）实线字库，与顶部和底部字重统一。
+- 底部小标签从 5 px 放大加粗至 8 px，暗光下不再发虚。
+- 底部电池外框按深/浅背景自动使用亮灰/纯黑高反差色；左右压力/身体电量进度条加宽至 4 px 并内收，满格不再被圆屏表圈裁切。
+- 默认配色更新为 FR255 实机表现更稳的橙黑纯白（Orange），并新增 4 套 MIP 高反差配色（黑底白青、黑底纯白、白底黑红、白底黑蓝），保留经典数码管底纹。
+- 保留完整简体/繁体中文设置菜单自动适配。
 
 ## English description
 
@@ -34,12 +39,17 @@ Both watches have a round 260 × 260 pixel display with 64 colors. Fitting sunri
 
 - The default layout uses three rows of bold 16 px solid text. A single centered field shows the next sunset (↓) by day or sunrise (↑) at night. The second row shows temperature, wind and precipitation chance. The third shows weather conditions. Customize each row independently. Long readings use smaller text to fit.
 - To see sunrise and sunset together, choose the 22 px two-field layout under **Top Part shows**. Hide one field to center the other, or return to the classic moon layout.
-- The three lower fields and the five-digit field at the bottom default to 20 px solid digits. Choose Dots, Blended or Lines under **Bottom field font style** and 20 px or 13 px under **Bottom field font size**. Turn off **Show data fields background** to remove the pattern.
+- The three lower fields and the five-digit field at the bottom default to 20 px solid digits while keeping the classic LCD ghost-segment background (both clock and data backgrounds can be toggled off anytime in settings). Choose Dots, Blended or Lines under **Bottom field font style** and 20 px or 13 px under **Bottom field font size**.
+- Date and seconds use a new bold 14 px (2 px stroke) solid font; bottom field labels are enlarged and bolded from 5 px to 8 px; the battery outline automatically adapts to high-contrast silver/black; stress and body battery side bars are widened to 4 px and tucked safely inside the 260 px bezel.
+- Sets Orange (amber clock with crisp white data and dates) as the default theme for true-to-life FR255 MIP contrast, and adds 4 dedicated 64-color MIP High Contrast themes at the top of the theme picker (Arctic Cyan, Pure White, Paper Red, Paper Blue).
 - The settings omit AMOLED-only always-on display, clock outline and gradient controls. Night themes and the MIP option to show seconds during sleep remain available.
 
 This edition installs alongside the original and saves its settings separately. The settings menu supports Simplified and Traditional Chinese automatically based on your Connect IQ app language, while keeping English and existing European languages for international users. On-watch labels remain crisp Latin bitmap fonts. Sun times and weather depend on available location and weather data. Some activity and health readings require sensors or phone synchronization.
 
 ### What's new
 
-- Added complete Simplified and Traditional Chinese translations for the Connect IQ settings menu (automatically matched to your app language, with English and European languages unchanged and zero extra watch RAM).
-- Keeps three bold top rows, optional 22 px two-field top layout, and default 20 px solid bottom digits with three styles, two sizes and optional background patterns.
+- Upgraded date and seconds to a bold 14 px (2 px stroke) solid bitmap font for consistent weight across the display.
+- Enlarged and bolded bottom field labels from 5 px to 8 px for effortless reading in dim light.
+- Improved battery frame contrast (bright silver on dark themes, pure black on light themes) and widened stress/body-battery side bars to 4 px, tucked cleanly inside the round bezel at 100%.
+- Updated the default theme to Orange (crisp white digits and dates with warm amber clock) and added 4 High Contrast themes calibrated for real FR255 MIP panels (Arctic Cyan, Pure White, Paper Red, Paper Blue) while preserving classic ghost-segment styling.
+- Retains automatic Simplified/Traditional Chinese settings localization.

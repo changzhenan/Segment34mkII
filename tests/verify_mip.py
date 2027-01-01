@@ -44,6 +44,13 @@ def verify_settings():
         entries = [(x.get("value"), x.text) for x in setting[0].iter("listEntry")]
         assert entries == [(str(i), "@Strings." + option) for i, option in enumerate(options)]
     assert [props[k] for k in ("topPartShows", "sunriseFieldShows", "sunsetFieldShows")] == ["4", "39", "40"]
+    assert props["colorTheme"] == "11" and props["showDataBg"] == "true" and props["showClockBg"] == "true"
+    themes = {e.get("id"): e.text for e in ET.parse(ROOT / "disp-resources/mip/themes.xml").getroot()}
+    for tid in ("theme_24", "theme_25", "theme_26", "theme_27"):
+        tokens = themes[tid].split()
+        assert len(tokens) == 13, (tid, tokens)
+        for tok in tokens:
+            assert tok == "#TRANSP" or re.fullmatch(r"#(?:00|55|AA|FF){3}", tok), (tid, tok)
     for key, expected in (("singleTopShows", "55"), ("weatherLine1Shows", "49"), ("weatherLine2Shows", "50")):
         entries = settings.findall(f".//setting[@propertyKey='@Properties.{key}']//listEntry")
         assert props[key] == expected and sum(x.get("value") == expected for x in entries) == 1
@@ -90,11 +97,45 @@ def fit_row(row, text):
     return "topRow", "--"
 
 
-def preview(size, style, background, left="06:28", right="17:46", rows=None):
-    canvas = Image.new("RGB", (260, 260))
-    white, yellow, dim, label = "#ffffff", "#ffff00", "#005555", "#55aaaa"
+@lru_cache(None)
+def mip_themes():
+    return {e.get("id"): e.text.split() for e in ET.parse(ROOT / "disp-resources/mip/themes.xml").getroot()}
 
-    def draw(name, s, x, y, color=white, align="left"):
+
+def simulate_fr255_mip(img_rgba):
+    """Simulate real physical FR255 transflective 64-color MIP LCD optics."""
+    out = Image.new("RGBA", img_rgba.size)
+    px, opx = img_rgba.load(), out.load()
+    for y in range(img_rgba.height):
+        for x in range(img_rgba.width):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                opx[x, y] = (0, 0, 0, 0)
+                continue
+            lum = 0.299 * r + 0.587 * g + 0.114 * b
+            r2 = lum + (r - lum) * 0.58
+            g2 = lum + (g - lum) * 0.58
+            b2 = lum + (b - lum) * 0.58
+            if r > 200 and g > 200 and b < 80:
+                r2 *= 0.88
+                g2 *= 0.92
+                b2 += 12
+            opx[x, y] = (
+                int(max(0, min(255, 32 + (r2 / 255.0) * 168))),
+                int(max(0, min(255, 37 + (g2 / 255.0) * 169))),
+                int(max(0, min(255, 34 + (b2 / 255.0) * 164))),
+                255,
+            )
+    return out
+
+
+def preview(size, style, background, left="06:28", right="17:46", rows=None, theme_id="theme_11", show_clock_bg=False):
+    colors = mip_themes()[theme_id]
+    bg, clock_col, clock_bg, _, data_val, field_bg, field_lbl, date_col, _, _, stress_col, body_col, _ = colors
+    batt_frame = "#000000" if bg.upper() == "#FFFFFF" else "#AAAAAA"
+    canvas = Image.new("RGB", (260, 260), bg)
+
+    def draw(name, s, x, y, color=data_val, align="left"):
         glyphs = font(name)
         width = sum(glyphs[c][1] for c in s)
         x -= {"left": 0, "center": width // 2, "right": width}[align]
@@ -107,36 +148,37 @@ def preview(size, style, background, left="06:28", right="17:46", rows=None):
         for row, value in enumerate(rows):
             name, text = fit_row(row, value)
             height = {"topRow": 16, "topLabel": 10, "smol": 13}[name]
-            draw(name, text, 130, ROW_CENTERS[row] - height//2, yellow if row == 0 else white, "center")
+            draw(name, text, 130, ROW_CENTERS[row] - height//2, date_col if row == 0 else data_val, "center")
     else:
         for side, title, number in ((-1, "S RISE", left), (1, "S SET", right)):
             if number is None:
                 continue
             if left is None or right is None:
                 side = 0
-            draw("topLabel", title, 130 + side*32, 27, yellow, "center")
-            draw("topValue", number or "--", 130 + side*41, 43, white, "center")
-    draw("segments80", "#####", 131, 76, dim, "center")
-    draw("segments80", "16:34", 131, 76, yellow, "center")
+            draw("topLabel", title, 130 + side*32, 27, date_col, "center")
+            draw("topValue", number or "--", 130 + side*41, 43, data_val, "center")
+    if show_clock_bg:
+        draw("segments80", "#####", 130, 76, clock_bg, "center")
+    draw("segments80", "16:34", 130, 76, clock_col, "center")
     d = ImageDraw.Draw(canvas)
-    d.rectangle((9, 137, 11, 156), "#ffaa00")
-    d.rectangle((248, 92, 250, 156), "#00aaff")
-    draw("led_small_lines", "TUE, 29 DEC 2026", 16, 164, yellow)
-    draw("led_small_lines", "42", 246, 164, yellow, "right")
+    d.rectangle((12, 137, 15, 156), stress_col)
+    d.rectangle((244, 76, 247, 156), body_col)
+    draw("dateBold", "TUE, 29 DEC 2026", 15, 165, date_col)
+    draw("dateBold", "42", 245, 165, date_col, "right")
     face = FACES[size][style]
     advance = font(face)["0"][1]
-    for x, n, title, value in [(56, 3, "RECOV HRS:", "18"), (130, 4, "HR:", "72"),
+    for x, n, title, value in [(58, 3, "RECOV HRS:", "18"), (130, 4, "HR:", "72"),
                                (203, 3, "WEEK MIN:", "126"), (130, 5, "", "12840")]:
         if title:
-            draw("xsmol", title, x-9*n+3, 185, label)
+            draw("bottomLabel", title, x-9*n+3, 187, field_lbl)
         half = n*advance // 2
-        y = (196 if title else 222) + (3 if size else 0)
+        y = (198 if title else 225) + (3 if size else 0)
         adj = 3 if title else 0
         if background:
-            draw(face, "#"*n, x-half+adj, y, dim)
-        draw(face, value, x+half-1+adj, y, white, "right")
-    draw("icons", "B", 130, 242, "#555555", "center")
-    draw("smol", "|"*15, 119, 245)
+            draw(face, "#"*n, x-half+adj, y, field_bg)
+        draw(face, value, x+half-1+adj, y, data_val, "right")
+    draw("icons", "B", 130, 242, batt_frame, "center")
+    draw("smol", "|"*15, 119, 245, data_val)
     mask = Image.new("L", canvas.size)
     ImageDraw.Draw(mask).ellipse((0, 0, 259, 259), fill=255)
     canvas.putalpha(mask)
@@ -189,10 +231,33 @@ def verify_top():
     assert not preview(0, 2, True, None, None).convert("L").crop((0, 0, 260, 76)).getbbox()
 
 
+def verify_mip_polish():
+    # Bold date/seconds font keeps exact 12 px digit advance for the 24 px partial-update clip.
+    db = font("dateBold")
+    for c in "0123456789":
+        mask, adv, dx, dy = db[c]
+        assert mask.height == 14 and adv == 12 and dx + mask.width <= adv
+        assert set(mask.tobytes()) <= {0, 255}
+    assert sum(db[c][1] for c in "TUE, 29 DEC 2026") == 168
+    assert sum(db[c][1] for c in "88") == 24
+    # Bold 8 px bottom labels must fit 3-col (62 px) and 4-col (83 px) cells without collisions.
+    bl = font("bottomLabel")
+    for text, limit in (("RECOV HRS:", 60), ("W BIKE KM:", 60), ("WEEK MIN:", 60), ("NEXT SUN EVNT:", 82)):
+        w = sum(bl[c][1] for c in text)
+        assert w <= limit, (text, w, limit)
+    for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:":
+        mask, adv, dx, dy = bl[c]
+        assert mask.height == 8 and set(mask.tobytes()) <= {0, 255}
+    # Side bars (4 px wide at x=12..15 and x=244..247) stay inside the 260 px circle at y=76.
+    for x in (12, 247):
+        assert (x - 130) ** 2 + (76 - 130) ** 2 < 130 ** 2
+
+
 if __name__ == "__main__":
     verify_settings()
     verify_top()
     verify_rows()
+    verify_mip_polish()
     samples = set()
     for size, family in enumerate(FACES):
         for style, name in enumerate(family):
@@ -201,9 +266,12 @@ if __name__ == "__main__":
                 assert mask.getbbox() and advance == (12 if size else 18)
                 assert mask.height == (13 if size else 20)
             for background in (False, True):
-                img = preview(size, style, background, rows=DEFAULT_ROWS)
+                img = preview(size, style, background, rows=DEFAULT_ROWS, show_clock_bg=True)
                 samples.add(img.tobytes())
-                if not size and not background:
+                if not size and background:
                     img.save(ROOT / "docs/store" / (("dots","blended","lines")[style]+".png"))
+    preview(0, 2, True, rows=DEFAULT_ROWS, theme_id="theme_24", show_clock_bg=True).save(ROOT / "docs/store/paper.png")
+    simulate_fr255_mip(preview(0, 2, True, rows=DEFAULT_ROWS, theme_id="theme_11", show_clock_bg=True)).save(ROOT / "docs/store/mip-dark.png")
+    simulate_fr255_mip(preview(0, 2, True, rows=DEFAULT_ROWS, theme_id="theme_24", show_clock_bg=True)).save(ROOT / "docs/store/mip-paper.png")
     assert len(samples) == 12
-    print("PASS: single-field top row, weather rows, large top fields, round inset, Lines + Large defaults, localized controls, MIT notice, six fonts and twelve distinct bitmap samples")
+    print("PASS: MIP polish (bold date, 8 px labels, unclipped bars, high-contrast themes), single-field top row, weather rows, large top fields, round inset, Lines + Large defaults, localized controls, MIT notice, six fonts and twelve distinct bitmap samples")

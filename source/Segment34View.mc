@@ -201,7 +201,7 @@ class Segment34View extends WatchUi.WatchFace {
     (:Square) const bottomFieldWidths = [4, 4, 4, 0];
 
     (:Round240) const barWidth = 3;
-    (:Round260) const barWidth = 3;
+    (:Round260) const barWidth = 4;
     (:Round280) const barWidth = 3;
     (:Round360) const barWidth = 3;
     (:Round390) const barWidth = 4;
@@ -342,16 +342,16 @@ class Segment34View extends WatchUi.WatchFace {
             fontClock = Application.loadResource(Rez.Fonts.segments80_2);
         }
         fontTinyData = Application.loadResource(Rez.Fonts.smol);
-        loadSmallFont(Rez.Fonts.led_small, Rez.Fonts.led_small_readable, Rez.Fonts.led_small_lines);
+        loadSmallFont(Rez.Fonts.led_small, Rez.Fonts.led_small_readable, Rez.Fonts.dateBold);
         fontLargeData = Application.loadResource(BottomFont.resource(bottomStyle, smallBottom)) as FontResource;
         fontBottomData = fontLargeData;
-        fontLabel = Application.loadResource(Rez.Fonts.xsmol);
+        fontLabel = Application.loadResource(Rez.Fonts.bottomLabel);
         fontBattery = fontTinyData;
 
         clockHeight = 80;
         clockWidth = 230;
-        labelHeight = 5;
-        labelMargin = 6;
+        labelHeight = 8;
+        labelMargin = 3;
         tinyDataHeight = 8;
         smallDataHeight = 13;
         largeDataHeight = 20;
@@ -359,7 +359,7 @@ class Segment34View extends WatchUi.WatchFace {
         largeDataWidth = BottomFont.advance(smallBottom);
         bottomDataWidth = largeDataWidth;
 
-        baseX = centerX + 1;
+        baseX = centerX;
         baseY = centerY - smallDataHeight - 1;
         fieldSpaceingAdj = 15;
         bottomFiveAdj = 2;
@@ -1302,6 +1302,9 @@ class Segment34View extends WatchUi.WatchFace {
         var barHeight;
         var barColor;
 
+        var leftBarX = (screenWidth == 260) ? (centerX - halfClockWidth - 3) : (centerX - halfClockWidth - barWidth - barWidth);
+        var rightBarX = (screenWidth == 260) ? (centerX + halfClockWidth - 1) : (centerX + halfClockWidth + barWidth);
+
         if (values[:dataLeftBar] != null) {
             barVal = values[:dataLeftBar];
             barHeight = Math.round(barVal * (clockHeight / 100.0));
@@ -1312,11 +1315,11 @@ class Segment34View extends WatchUi.WatchFace {
             }
             dc.setColor(barColor, Graphics.COLOR_TRANSPARENT);
             dc.fillRectangle(
-                centerX - halfClockWidth - barWidth - barWidth, baseY + halfClockHeight - barHeight + barBottomAdj, barWidth, barHeight
+                leftBarX, baseY + halfClockHeight - barHeight + barBottomAdj, barWidth, barHeight
             );
 
             if(propLeftBarShows == 6) {
-                drawMoveBarTicks(dc, centerX - halfClockWidth - barWidth - barWidth, centerX - halfClockWidth);
+                drawMoveBarTicks(dc, leftBarX, leftBarX + barWidth);
             }
         }
 
@@ -1330,11 +1333,11 @@ class Segment34View extends WatchUi.WatchFace {
             }
             dc.setColor(barColor, Graphics.COLOR_TRANSPARENT);
             dc.fillRectangle(
-                centerX + halfClockWidth + barWidth, baseY + halfClockHeight - barHeight + barBottomAdj, barWidth, barHeight
+                rightBarX, baseY + halfClockHeight - barHeight + barBottomAdj, barWidth, barHeight
             );
             
             if(propRightBarShows == 6) {
-                drawMoveBarTicks(dc, centerX + halfClockWidth + barWidth + barWidth, centerX + halfClockWidth);
+                drawMoveBarTicks(dc, rightBarX, rightBarX + barWidth);
             }
         }
     }
@@ -1392,7 +1395,7 @@ class Segment34View extends WatchUi.WatchFace {
         if(x == null) { x = centerX; }
         if(y == null) { y =  screenHeight - 18; }
 
-        dc.setColor(0x555555, Graphics.COLOR_TRANSPARENT);
+        dc.setColor((themeColors[bg] == 0xFFFFFF) ? 0x000000 : 0xAAAAAA, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, fontIcons, "B", Graphics.TEXT_JUSTIFY_CENTER);
         if(System.getSystemStats().battery <= 15) {
             dc.setColor(0xFF0000, Graphics.COLOR_TRANSPARENT);
@@ -1415,7 +1418,8 @@ class Segment34View extends WatchUi.WatchFace {
             Rez.Strings.theme_8, Rez.Strings.theme_9, Rez.Strings.theme_10, Rez.Strings.theme_11,
             Rez.Strings.theme_12, Rez.Strings.theme_13, Rez.Strings.theme_14, Rez.Strings.theme_15,
             Rez.Strings.theme_16, Rez.Strings.theme_17, Rez.Strings.theme_18, Rez.Strings.theme_19,
-            Rez.Strings.theme_20, Rez.Strings.theme_21, Rez.Strings.theme_22, Rez.Strings.theme_23
+            Rez.Strings.theme_20, Rez.Strings.theme_21, Rez.Strings.theme_22, Rez.Strings.theme_23,
+            Rez.Strings.theme_24, Rez.Strings.theme_25, Rez.Strings.theme_26, Rez.Strings.theme_27
         ];
 
         var str = "";

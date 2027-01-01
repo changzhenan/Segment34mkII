@@ -3,6 +3,10 @@
 
     <!-- Settings strings with scope="settings" (Traditional Chinese) -->
     <string id="settings_color_theme" scope="settings">配色主題</string>
+    <string id="settings_mip_night_crisp" scope="settings">MIP 高反差 · 黑底純白（極限對比）</string>
+    <string id="settings_mip_paper_orange" scope="settings">MIP 高反差 · 白底黑紅（推薦日光）</string>
+    <string id="settings_mip_paper_blue" scope="settings">MIP 高反差 · 白底黑藍（推薦日光）</string>
+    <string id="settings_mip_tactical_green" scope="settings">MIP 高反差 · 黑底白青</string>
     <string id="settings_yellow_on_turquoise" scope="settings">青綠底黃字</string>
     <string id="settings_yellow_on_blue" scope="settings">深藍底黃字</string>
     <string id="settings_hot_pink" scope="settings">亮粉紅</string>

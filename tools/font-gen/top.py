@@ -74,7 +74,67 @@ def generate(name, source, height, dx, dy):
     (FONTS / (name + '.fnt')).write_text('\n'.join(lines) + '\n')
 
 
+def generate_date_bold(name='dateBold'):
+    """Generate a 14 px solid 2-px-stroke font from led_small_lines, preserving exact advances."""
+    artwork = load('led_small_lines')
+    height = 14
+    glyphs = []
+    for char, (mask, advance, xoff, _) in artwork.items():
+        if char == '0':
+            mask = artwork['O'][0]
+        img = bold(mask, 1, 1)
+        # Preserve original xadvance so date width and 24-px seconds partial-update clip stay exact.
+        new_adv = max(advance, img.width + 1)
+        if char.isdigit():
+            new_adv = 12
+        glyphs.append((char, img, new_adv))
+    sheet = Image.new('L', (sum(i.width + 1 for _, i, _ in glyphs), height))
+    lines = [f'info face="{name}" size={height} bold=1 italic=0 smooth=0 spacing=1,1',
+             f'common lineHeight={height} base={height} scaleW={sheet.width} scaleH={height} pages=1',
+             f'page id=0 file="{name}.png"', f'chars count={len(glyphs)}']
+    x = 0
+    for char, img, advance in glyphs:
+        sheet.paste(img, (x, 0))
+        offset = max(0, (advance - img.width) // 2)
+        lines.append(f'char id={ord(char)} x={x} y=0 width={img.width} height={height} '
+                     f'xoffset={offset} yoffset=0 xadvance={advance} page=0')
+        x += img.width + 1
+    sheet.save(FONTS / (name + '.png'))
+    (FONTS / (name + '.fnt')).write_text('\n'.join(lines) + '\n')
+
+
+def generate_bottom_label(name='bottomLabel'):
+    """Generate an 8 px tall, thickened-horizontal MIP label font from smol with compact advances."""
+    artwork = load('smol')
+    height = 8
+    glyphs = []
+    for char, (mask, advance, _, _) in artwork.items():
+        if char in '{|}':
+            continue
+        # Crop smol's 7 px active ink rows, then thicken vertically by +1 px to fill 8 px cleanly
+        # while keeping xadvance compact so 3-column and 4-column labels never collide.
+        ink = mask.crop((0, 0, mask.width, min(7, mask.height)))
+        img = bold(ink, 0, 1)
+        if img.height > height:
+            img = img.crop((0, 0, img.width, height))
+        glyphs.append((char, img, advance))
+    sheet = Image.new('L', (sum(i.width + 1 for _, i, _ in glyphs), height))
+    lines = [f'info face="{name}" size={height} bold=1 italic=0 smooth=0 spacing=1,1',
+             f'common lineHeight={height} base={height} scaleW={sheet.width} scaleH={height} pages=1',
+             f'page id=0 file="{name}.png"', f'chars count={len(glyphs)}']
+    x = 0
+    for char, img, advance in glyphs:
+        sheet.paste(img, (x, 0))
+        lines.append(f'char id={ord(char)} x={x} y=0 width={img.width} height={img.height} '
+                     f'xoffset=0 yoffset=0 xadvance={advance} page=0')
+        x += img.width + 1
+    sheet.save(FONTS / (name + '.png'))
+    (FONTS / (name + '.fnt')).write_text('\n'.join(lines) + '\n')
+
+
 if __name__ == '__main__':
     generate('topLabel', 'storre', 10, 1, 0)
     generate('topRow', 'led_small_lines', 16, 1, 1)
     generate('topValue', 'led_small_lines', 22, 2, 2)
+    generate_date_bold()
+    generate_bottom_label()
