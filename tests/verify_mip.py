@@ -148,7 +148,7 @@ def preview(size, style, background, left="06:28", right="17:46", rows=None, the
         for row, value in enumerate(rows):
             name, text = fit_row(row, value)
             height = {"topRow": 16, "topLabel": 10, "smol": 13}[name]
-            draw(name, text, 130, ROW_CENTERS[row] - height//2, date_col if row == 0 else data_val, "center")
+            draw(name, text, 130, ROW_CENTERS[row] - height//2, clock_col if row == 0 else data_val, "center")
     else:
         for side, title, number in ((-1, "S RISE", left), (1, "S SET", right)):
             if number is None:

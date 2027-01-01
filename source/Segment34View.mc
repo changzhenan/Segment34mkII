@@ -858,7 +858,7 @@ class Segment34View extends WatchUi.WatchFace {
     hidden function drawTopRow(dc as Dc, row as Number, value as String) as Void {
         if(value.length() == 0) { return; }
         var y = TopLayout.rowCenter(baseY - halfClockHeight, row);
-        dc.setColor(themeColors[row == 0 ? date : dataVal], Graphics.COLOR_TRANSPARENT);
+        dc.setColor(themeColors[row == 0 ? clock : dataVal], Graphics.COLOR_TRANSPARENT);
         drawTopValue(dc, centerX, y, TopLayout.rowWidth(screenWidth, row), value);
     }
 
