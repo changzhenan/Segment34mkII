@@ -12,19 +12,22 @@ Crisp34 MIP 基于 ludw 的开源表盘 Segment34 MkII（GitHub 项目 ludw/Segm
 
 - 顶部默认三行，使用 16 px 加粗实线字。第一行只放一个居中字段，白天显示下一次日落（↓），夜间显示下一次日出（↑）。第二行显示温度、风向风速和降水概率，第三行显示天气状况。三行内容均可自选，长文本会缩小显示。
 - 想同时看日出和日落，可在 **Top Part shows** 切换到 22 px 大字双栏。隐藏一栏后，另一栏自动居中。也可切回带月相的经典布局。
-- 底部三个数据栏和最下方的五位数栏默认使用 20 px 实线数字，保留经典数码管底纹（可在设置中单独关闭主时间或数据栏底纹）。**底部字段字体样式** 提供点阵、混合和实线三种样式，**底部字段字号** 可选 20 px 或 13 px。
-- 新增原创 **7 段斜切（Logo 同款）** 80 px 主时间字体并设为默认，无杂乱内部细切缝，配配套数码管底纹，在 260 × 260 MIP 屏上反差更高；仍可在 **主时间字体** 中随时切回经典 34 段或 17 段。
+- 新安装时，底部默认三栏使用 20 px Logo 七段数字。超过十位的多栏布局会自动使用 13 px 数字，避免重叠。**Bottom field font style** 还可以切换为点阵、混合或实线。主时间和底部数据分别提供经典、轻量、轮廓底纹，也可以各自关闭。
+- 新增原创 **7 段斜切（Logo 同款）** 80 px 主时间字体并设为默认，无杂乱内部细切缝，配套数码管底纹，在 260 × 260 MIP 屏上反差更高；仍可在 **Clock Font** 中随时切回经典 34 段或 17 段。
 - 中间日期与秒数行升级为 2 px 加粗实线字库；底部字段标签从 5 px 升级为 8 px 加粗字库；最顶部居中字段跟随主题色；底部电池外框按深浅底自动提亮；左右压力与身体电量条加宽至 4 px 并内收防圆边裁切。
-- 默认配色切换为在 FR255 实机 MIP 屏上更稳更耐看的橙黑纯白（Orange），并新增 4 套专为 64 色 MIP 反射屏校准的高反差配色（黑底白青、黑底纯白、白底黑红、白底黑蓝），推荐白天白底黑字 + 夜间日落自动切黑底。
+- 默认配色切换为橙黑纯白（Orange），并新增 4 套为 64 色 MIP 反射屏设计的高反差配色（黑底白青、黑底纯白、白底黑红、白底黑蓝），推荐白天白底黑字 + 夜间日落自动切黑底。
 - 设置中移除了 AMOLED 专用的常亮显示、时钟描边和渐变选项，保留夜间主题和 MIP 休眠秒数开关。
 
-本版独立维护，可与原版同时安装，设置各自保存。设置菜单已支持简体中文与繁体中文，会根据 Connect IQ App 语言自动切换（国外用户保持英文及原有欧洲语言）；表盘屏幕标签沿用清晰等宽英文字库。日出日落和天气依赖可用的位置与天气数据，部分运动和健康指标需要设备传感器或手机同步。
+本版独立维护，可与原版同时安装，设置各自保存。中文系统使用英文界面。日出日落和天气依赖可用的位置与天气数据，部分运动和健康指标需要设备传感器或手机同步。
 
 ### 本版改动
 
-- 新增原创 **7 段斜切（Logo 同款）** 主时间字体并设为默认（带配套数码管底纹），仍可自由切回 34 段或 17 段。
-- 日期与秒数行使用 14 px（2 px 粗笔画）实线字库；底部小标签 8 px 加粗；最顶部居中字段跟随主题色；电池外框自动高反差提亮；左右进度条加宽至 4 px 防圆边裁切。
-- 默认配色为 FR255 实机表现更稳的橙黑纯白（Orange），另含 4 套 MIP 高反差配色（黑底白青、黑底纯白、白底黑红、白底黑蓝）与完整简/繁体中文设置自动适配。
+1.3.0
+
+- 底部新增 Logo 七段字，标签与数字默认居中，电池上移。升级后可在 Bottom field font style 中选用 Logo。
+- 主时间默认保留经典底纹，数据栏默认使用轻量底纹。两处可独立设置。
+- 天气读数用空格分隔，长天气描述缩写显示。秒数局部刷新，减少重复读取天气和活动数据。
+- 移除简繁中文设置翻译，保留英文及原有欧洲语言。
 
 ## English description
 
@@ -38,16 +41,19 @@ Both watches have a round 260 × 260 pixel display with 64 colors. Fitting sunri
 
 - The default layout uses three rows of bold 16 px solid text. A single centered field shows the next sunset (↓) by day or sunrise (↑) at night. The second row shows temperature, wind and precipitation chance. The third shows weather conditions. Customize each row independently. Long readings use smaller text to fit.
 - To see sunrise and sunset together, choose the 22 px two-field layout under **Top Part shows**. Hide one field to center the other, or return to the classic moon layout.
-- The three lower fields and the five-digit field at the bottom default to 20 px solid digits while keeping the classic LCD ghost-segment background (both clock and data backgrounds can be toggled off anytime in settings). Choose Dots, Blended or Lines under **Bottom field font style** and 20 px or 13 px under **Bottom field font size**.
-- Introduces a custom **7 Segments (Logo style)** 80 px main clock font as the new default with matching LCD ghost segments and cleaner strokes on 260 × 260 MIP screens; classic 34 Segments and 17 Segments remain selectable under **Clock Font**.
+- New installations use 20 px Logo digits in the default three-field row. Layouts with more than ten digit positions use 13 px digits to prevent overlap. Choose Logo, Dots, Blended or Lines under **Bottom field font style**. The clock and data fields each support Classic, Light or Outline backgrounds and separate on/off switches.
+- The default 80 px clock uses seven segments inspired by the Crisp34 logo. You can also choose 34 or 17 segments under **Clock Font**.
 - Date and seconds use a bold 14 px (2 px stroke) solid font; bottom field labels are enlarged and bolded from 5 px to 8 px; top centered field follows the theme color; the battery outline automatically adapts to high-contrast silver/black; stress and body battery side bars are widened to 4 px and tucked safely inside the 260 px bezel.
-- Sets Orange (amber clock with crisp white data and dates) as the default theme for true-to-life FR255 MIP contrast, and adds 4 dedicated 64-color MIP High Contrast themes at the top of the theme picker (Arctic Cyan, Pure White, Paper Red, Paper Blue).
+- Sets Orange (amber clock with crisp white data and dates) as the default theme, and adds 4 dedicated 64-color MIP High Contrast themes at the top of the theme picker (Arctic Cyan, Pure White, Paper Red, Paper Blue).
 - The settings omit AMOLED-only always-on display, clock outline and gradient controls. Night themes and the MIP option to show seconds during sleep remain available.
 
-This edition installs alongside the original and saves its settings separately. The settings menu supports Simplified and Traditional Chinese automatically based on your Connect IQ app language, while keeping English and existing European languages for international users. On-watch labels remain crisp Latin bitmap fonts. Sun times and weather depend on available location and weather data. Some activity and health readings require sensors or phone synchronization.
+This edition installs alongside the original and saves its settings separately. Watches set to Chinese use the English interface. Sun times and weather depend on available location and weather data. Some activity and health readings require sensors or phone synchronization.
 
 ### What's new
 
-- Added a custom **7 Segments (Logo style)** main clock font with matching ghost segments as the new default (classic 34 Segments and 17 Segments remain selectable in Clock Font).
-- Includes bold 14 px date/seconds, 8 px bold bottom labels, theme-colored top field, high-contrast battery frame, and 4 px unclipped side bars.
-- Default Orange theme plus 4 FR255-calibrated MIP High Contrast themes (Arctic Cyan, Pure White, Paper Red, Paper Blue) and automatic Simplified/Traditional Chinese settings.
+1.3.0
+
+- Added Logo digits for the lower fields. Labels and values default to centered alignment. The battery now sits farther from the bezel. After updating, choose Logo under Bottom field font style to try the new digits.
+- The clock uses Classic background segments and the data fields use Light by default. Choose each pattern independently.
+- Compact weather text keeps more readings at full size. Seconds redraw locally between data updates. Weather and daily totals are cached within each minute.
+- Removed the Chinese settings translations. English and existing European languages remain available.

@@ -3,6 +3,7 @@ import Toybox.Lang;
 // BMFont metrics from the two MkII MIP font families.
 module BottomFont {
     function resource(style as Number, small as Boolean) as ResourceId {
+        if(style == 3) { return small ? Rez.Fonts.logo13 : Rez.Fonts.logo20; }
         if(small) {
             if(style == 1) { return Rez.Fonts.led_small_readable; }
             if(style == 0) { return Rez.Fonts.led_small; }
@@ -36,5 +37,7 @@ function testBottomFont(logger as Toybox.Test.Logger) as Boolean {
     Toybox.Test.assertEqual(BottomFont.advance(true) * 5, 60);
     Toybox.Test.assertEqual(BottomFont.inset(20, false), 0);
     Toybox.Test.assertEqual(BottomFont.inset(20, true), 3);
+    Toybox.Test.assertEqual(BottomFont.resource(3, false), Rez.Fonts.logo20);
+    Toybox.Test.assertEqual(BottomFont.resource(3, true), Rez.Fonts.logo13);
     return true;
 }

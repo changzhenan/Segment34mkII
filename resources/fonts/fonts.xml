@@ -1,4 +1,8 @@
 <fonts>
+    <font id="logo20" filename="logo20.fnt" antialias="false" />
+    <font id="logo13" filename="logo13.fnt" antialias="false" />
+    <font id="mipPatterns" filename="mipPatterns.fnt" antialias="false" />
+
     <font id="topRow" filename="topRow.fnt" antialias="false" />
     <font id="topLabel" filename="topLabel.fnt" antialias="false" />
     <font id="topValue" filename="topValue.fnt" antialias="false" />

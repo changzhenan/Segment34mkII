@@ -41,6 +41,14 @@ class Segment34View extends WatchUi.WatchFace {
     hidden var histogramHeight as Number = 20;
     hidden var histogramTargetWidth as Number = 40;
 
+    hidden var fontPattern as FontResource?;
+    hidden var clockPattern as Number = 0;
+    hidden var dataPattern as Number = 1;
+    hidden var dataBackgrounds as Array<String> = [];
+    hidden var lastBackground as String = "";
+    hidden var overflowFont as FontResource?;
+    hidden var compactRow as Boolean = false;
+    hidden var cachedSun as Array?;
     hidden var fontMoon as WatchUi.FontResource?;
     hidden var fontTopValue as FontResource?;
     hidden var fontTopLabel as FontResource?;
@@ -81,7 +89,7 @@ class Segment34View extends WatchUi.WatchFace {
     hidden var canBurnIn as Boolean = false;
     hidden var isSleeping as Boolean = false;
     hidden var lastUpdate as Number? = null;
-    hidden var lastSlowUpdate as Number? = null;
+    hidden var lastMinute as Number? = null;
     hidden var cachedValues as Dictionary = {};
     hidden var cachedTempUnit as String = "C";
     hidden var cachedRunDist7Days as Number = 0;
@@ -92,7 +100,9 @@ class Segment34View extends WatchUi.WatchFace {
     (:WeatherCache) hidden var lastCcHash as Number? = null;
     hidden var isLowMem as Boolean = false;
 
-    hidden var doesPartialUpdate as Boolean = false;
+    hidden var slowFields as Dictionary = {};
+    hidden var cachedBars as Array<Number?> = [null, null];
+    hidden var barUpdate as Number? = null;
     hidden var hasComplications as Boolean = false;
 
     // CGM Connect Widget complication IDs (only on devices that support Complications API)
@@ -245,7 +255,7 @@ class Segment34View extends WatchUi.WatchFace {
         }
 
         halfClockHeight = Math.round(clockHeight / 2);
-        if(clockBgText.length() == 4) {
+        if(propTimeSeparator == 2) {
             halfClockWidth = Math.round((clockWidth / 5 * 4.2) / 2);
         } else {
             halfClockWidth = Math.round(clockWidth / 2);
@@ -255,11 +265,11 @@ class Segment34View extends WatchUi.WatchFace {
 
         calculateLayout();
 
-        updateWeather();
     }
 
     hidden function updateActiveLabels() as Void {
         var fieldWidths = getFieldWidths();
+        if (compactRow) { fieldWidths = [2, 2, 2, 2]; }
         if(propTopPartShows != TopLayout.ROWS) {
             strLabelTopLeft = getLabelByType(propSunriseFieldShows, 1);
             strLabelTopRight = getLabelByType(propSunsetFieldShows, 1);
@@ -345,26 +355,41 @@ class Segment34View extends WatchUi.WatchFace {
         }
         fontTinyData = Application.loadResource(Rez.Fonts.smol);
         loadSmallFont(Rez.Fonts.led_small, Rez.Fonts.led_small_readable, Rez.Fonts.dateBold);
-        fontLargeData = Application.loadResource(BottomFont.resource(bottomStyle, smallBottom)) as FontResource;
-        fontBottomData = fontLargeData;
+        fontBottomData = Application.loadResource(BottomFont.resource(bottomStyle, smallBottom)) as FontResource;
+        fontLargeData = compactRow and !smallBottom ?
+            Application.loadResource(BottomFont.resource(bottomStyle, true)) as FontResource : fontBottomData;
         fontLabel = Application.loadResource(Rez.Fonts.bottomLabel);
+        fontPattern = null;
+        if ((propShowClockBg and clockPattern != 0) or (propShowDataBg and dataPattern != 0)) {
+            fontPattern = Application.loadResource(Rez.Fonts.mipPatterns) as FontResource;
+        }
+        overflowFont = compactRow ? fontLargeData : Application.loadResource(BottomFont.resource(bottomStyle, true)) as FontResource;
+        var cell = dataPattern == 0 ? "#" : (compactRow ? (dataPattern == 1 ? "G" : "H") : (dataPattern == 1 ? "E" : "F"));
+        dataBackgrounds = [""];
+        for (var i = 0; i < 5; i++) { dataBackgrounds.add(dataBackgrounds[i] + cell); }
+        if (dataPattern != 0 and compactRow and !smallBottom) {
+            lastBackground = dataPattern == 1 ? "EEEEE" : "FFFFF";
+        } else {
+            lastBackground = dataBackgrounds[5];
+        }
         fontBattery = fontTinyData;
 
         clockHeight = 80;
         clockWidth = 230;
+        marginY = screenHeight / 52;
         labelHeight = 8;
-        labelMargin = 3;
+        labelMargin = 4;
         tinyDataHeight = 8;
         smallDataHeight = 13;
         largeDataHeight = 20;
         // Keep the original row height and cell centers when switching size.
-        largeDataWidth = BottomFont.advance(smallBottom);
-        bottomDataWidth = largeDataWidth;
+        largeDataWidth = BottomFont.advance(compactRow);
+        bottomDataWidth = BottomFont.advance(smallBottom);
 
         baseX = centerX;
         baseY = centerY - smallDataHeight - 1;
-        fieldSpaceingAdj = 15;
-        bottomFiveAdj = 2;
+        textSideAdj = screenWidth / 52;
+        bottomFiveAdj = 1;
         barBottomAdj = 1;
         histogramBarWidth = 1;
         histogramBarSpacing = 1;
@@ -636,6 +661,17 @@ class Segment34View extends WatchUi.WatchFace {
         histogramBarSpacing = 3;
     }
 
+    // Daily totals and sun events are stable within a minute. Keep live HR,
+    // notifications, and other changing fields on the configured cadence.
+    hidden function fieldValue(id as Number, width as Number) as String {
+        if (id == 0 or id == 1 or id == 6 or id == 17 or id == 39 or id == 40 or id == 55) {
+            var key = id * 16 + width;
+            if (!slowFields.hasKey(key)) { slowFields[key] = getValueByType(id, width); }
+            return slowFields[key] as String;
+        }
+        return getValueByType(id, width);
+    }
+
     hidden function computeDisplayValues(now as Gregorian.Info) as Dictionary {
         var values = {};
         
@@ -660,8 +696,8 @@ class Segment34View extends WatchUi.WatchFace {
         if(propTopPartShows == TopLayout.ROWS) {
             values[:dataTopCenter] = getSingleTopValue();
         } else {
-            values[:dataTopLeft] = getValueByType(propSunriseFieldShows, 5);
-            values[:dataTopRight] = getValueByType(propSunsetFieldShows, 5);
+            values[:dataTopLeft] = fieldValue(propSunriseFieldShows, 5);
+            values[:dataTopRight] = fieldValue(propSunsetFieldShows, 5);
         }
         if(propTopPartShows != TopLayout.LARGE) {
             values[:dataAboveLine1] = getValueByTypeWithUnit(propWeatherLine1Shows, 10);
@@ -669,18 +705,23 @@ class Segment34View extends WatchUi.WatchFace {
         }
         values[:dataBelow] = getValueByTypeWithUnit(propDateFieldShows, 10);
         values[:dataNotifications] = getValueByTypeWithUnit(propNotificationCountShows, 2);
-        values[:dataBottomLeft] = getValueByType(propLeftValueShows, fieldWidths[0]);
-        values[:dataBottomMiddle] = getValueByType(propMiddleValueShows, fieldWidths[1]);
-        values[:dataBottomRight] = getValueByType(propRightValueShows, fieldWidths[2]);
-        values[:dataBottomFourth] = getValueByType(propFourthValueShows, fieldWidths[3]);
-        values[:dataBottom] = getValueByType(propBottomFieldShows, 5);
+        values[:dataBottomLeft] = fieldValue(propLeftValueShows, fieldWidths[0]);
+        values[:dataBottomMiddle] = fieldValue(propMiddleValueShows, fieldWidths[1]);
+        values[:dataBottomRight] = fieldValue(propRightValueShows, fieldWidths[2]);
+        values[:dataBottomFourth] = fieldValue(propFourthValueShows, fieldWidths[3]);
+        values[:dataBottom] = fieldValue(propBottomFieldShows, 5);
         computeBottomField2Values(values);
         values[:dataIcon1] = getIconState(propIcon1);
         values[:dataIcon2] = getIconState(propIcon2);
         values[:dataBattery] = getBattData();
-        values[:dataLeftBar] = getBarData(propLeftBarShows);
-        values[:dataRightBar] = getBarData(propRightBarShows);
-
+        var timestamp = Time.now().value();
+        if (barUpdate == null or timestamp < barUpdate or timestamp - barUpdate >= 15) {
+            cachedBars[0] = getBarData(propLeftBarShows);
+            cachedBars[1] = getBarData(propRightBarShows);
+            barUpdate = timestamp;
+        }
+        values[:dataLeftBar] = cachedBars[0];
+        values[:dataRightBar] = cachedBars[1];
         if(infoMessage.length() != 0) {
             values[:dataBelow] = infoMessage;
             infoMessage = ""; 
@@ -702,38 +743,35 @@ class Segment34View extends WatchUi.WatchFace {
     function onShow() as Void {
         visible = true;
         lastUpdate = null;
-        lastSlowUpdate = null;
+        lastMinute = null;
     }
 
     // Update the view
     function onUpdate(dc as Dc) as Void {
         if(!visible or screenHeight == 0) { return; }
 
-        var now = Time.Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-        var unix_timestamp = Time.now().value();
-
-        if(doesPartialUpdate) {
-            dc.clearClip();
-            doesPartialUpdate = false;
-        }
-
-        if(now.sec % 60 == 0 or lastSlowUpdate == null or unix_timestamp - lastSlowUpdate >= 60) {
-            lastSlowUpdate = unix_timestamp;
-            updateColorTheme();
+        var instant = Time.now();
+        var now = Time.Gregorian.info(instant, Time.FORMAT_SHORT);
+        var timestamp = instant.value();
+        var minute = timestamp / 60;
+        if (lastMinute != minute) {
+            lastMinute = minute;
+            slowFields = {};
+            cachedSun = null;
             updateWeather();
+            updateColorTheme();
+            lastUpdate = null;
         }
 
-        if(lastUpdate == null or unix_timestamp - lastUpdate >= propUpdateFreq) {
-            lastUpdate = unix_timestamp;
+        if (lastUpdate == null or timestamp < lastUpdate or timestamp - lastUpdate >= propUpdateFreq) {
+            lastUpdate = timestamp;
             cachedValues = computeDisplayValues(now);
-        } else {
-            // Only update time-sensitive values
-            cachedValues[:dataClock] = getClockData(now);
-            if(isSleeping and (!propAlwaysShowSeconds or canBurnIn)) {
-                cachedValues[:dataSeconds] = "";
-            } else {
-                cachedValues[:dataSeconds] = now.sec.format("%02d");
+        } else if (!canBurnIn and timestamp > lastUpdate) {
+            // A retained MIP frame needs only the seconds cell between data ticks.
+            if (isSleeping ? propAlwaysShowSeconds : propShowSeconds) {
+                drawSeconds(dc, now.sec);
             }
+            return;
         }
 
         if(isSleeping and canBurnIn) {
@@ -753,7 +791,6 @@ class Segment34View extends WatchUi.WatchFace {
     // The user has just looked at their watch. Timers and animations may be started here.
     function onExitSleep() as Void {
         lastUpdate = null;
-        lastSlowUpdate = null;
         isSleeping = false;
         WatchUi.requestUpdate();
     }
@@ -761,7 +798,6 @@ class Segment34View extends WatchUi.WatchFace {
     // Terminate any active timers and prepare for slow updates.
     function onEnterSleep() as Void {
         lastUpdate = null;
-        lastSlowUpdate = null;
         isSleeping = true;
         WatchUi.requestUpdate();
     }
@@ -769,40 +805,38 @@ class Segment34View extends WatchUi.WatchFace {
     function onSettingsChanged() as Void {
         if(screenHeight == 0) { return; }
         reloadSettings();
+        barUpdate = null;
         lastUpdate = null;
-        lastSlowUpdate = null;
+        lastMinute = null;
         WatchUi.requestUpdate();
     }
 
     function onPartialUpdate(dc) {
-        if(canBurnIn) { return; }
-        if(!propAlwaysShowSeconds) { return; }
-        doesPartialUpdate = true;
+        if (canBurnIn or !propAlwaysShowSeconds or !visible or lastUpdate == null) { return; }
+        drawSeconds(dc, Time.Gregorian.info(Time.now(), Time.FORMAT_SHORT).sec);
+    }
 
-        var clip_width = 24;
-        var clip_height = 20;
-        var now = Time.Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-        var y1 = baseY + halfClockHeight + marginY;
-
-        var seconds = now.sec.format("%02d");
-        
-        dc.setClip(baseX + halfClockWidth - textSideAdj - clip_width, y1, clip_width, clip_height);
+    hidden function drawSeconds(dc as Dc, sec as Number) as Void {
+        var right = baseX + halfClockWidth - textSideAdj;
+        var y = baseY + halfClockHeight + marginY;
+        dc.setClip(right - 24, y, 24, 14);
         dc.setColor(themeColors[bg], themeColors[bg]);
         dc.clear();
-
         dc.setColor(themeColors[date], Graphics.COLOR_TRANSPARENT);
-        dc.drawText(baseX + halfClockWidth - textSideAdj, y1, fontSmallData, seconds, Graphics.TEXT_JUSTIFY_RIGHT);
+        dc.drawText(right, y, fontSmallData, sec.format("%02d"), Graphics.TEXT_JUSTIFY_RIGHT);
+        dc.clearClip();
     }
 
     (:DefaultLayout)
     hidden function calculateLayout() as Void {
         var y1 = baseY + halfClockHeight + marginY;
-        var y2 = y1 + smallDataHeight + marginY;
+        var y2 = y1 + smallDataHeight + marginY + 1;
         var y3 = y2 + labelHeight + labelMargin + largeDataHeight;
         
         fieldY = y2;
-        
-        var data_width = Math.sqrt(centerY*centerY - (y3 - centerY)*(y3 - centerY)) * 2 + fieldSpaceingAdj;
+
+        // Keep the default three groups inside the lower chord.
+        var data_width = screenWidth * 0.715;
         var left_edge = Math.round((screenWidth - data_width) / 2);
         
         calculateFieldXCoords(data_width, left_edge);
@@ -850,7 +884,7 @@ class Segment34View extends WatchUi.WatchFace {
             if(event.size() != 2) { return "--"; }
             return TopLayout.sunValue(formatSunTime(event[0] as Time.Moment, 5), event[1] as Boolean);
         }
-        var value = getValueByType(propSingleTopShows, 5);
+        var value = fieldValue(propSingleTopShows, 5);
         if(propSingleTopShows == 39 or propSingleTopShows == 40) {
             return TopLayout.sunValue(value, propSingleTopShows == 39);
         }
@@ -972,7 +1006,7 @@ class Segment34View extends WatchUi.WatchFace {
         // Draw Clock
         if(propShowClockBg) {
             dc.setColor(themeColors[clockBg], Graphics.COLOR_TRANSPARENT);
-            dc.drawText(baseX, baseY, fontClock, clockBgText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(baseX, baseY, clockPattern == 0 ? fontClock : fontPattern, clockBgText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
         dc.setColor(themeColors[clock], Graphics.COLOR_TRANSPARENT);
         dc.drawText(baseX, baseY, fontClock, values[:dataClock], Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -980,47 +1014,54 @@ class Segment34View extends WatchUi.WatchFace {
         // Draw stress and body battery bars
         drawSideBars(dc, values);
 
-        // Draw Line below clock
+        // Reserve separate cells for notifications and seconds. On long dates,
+        // first drop the year from the week-number format, then use smaller text.
         var y1 = baseY + halfClockHeight + marginY;
+        var leftEdge = baseX - halfClockWidth + textSideAdj;
+        var rightEdge = baseX + halfClockWidth - textSideAdj;
+        var secondsVisible = isSleeping ? propAlwaysShowSeconds : propShowSeconds;
+        var end = rightEdge - (secondsVisible ? 28 : 0);
+        var note = values[:dataNotifications] as String;
+        var noteWidth = dc.getTextWidthInPixels(note, fontSmallData);
+        var reserved = noteWidth > 0 ? noteWidth + 4 : 0;
+        var available = end - leftEdge - reserved;
+        if (propDateAlignment != 0) {
+            var leftSpace = baseX - leftEdge - reserved;
+            var rightSpace = end - baseX;
+            available = 2 * (leftSpace < rightSpace ? leftSpace : rightSpace);
+        }
+        var line = values[:dataBelow] as String;
+        var lineFont = fontSmallData;
+        if (dc.getTextWidthInPixels(line, lineFont) > available and propDateFieldShows == -1 and propDateFormat == 5) {
+            line = dayName(now.day_of_week) + ", " + now.day + " " + monthName(now.month) +
+                " (W" + isoWeekNumber(now.year, now.month, now.day) + ")";
+        }
+        if (dc.getTextWidthInPixels(line, lineFont) > available) { lineFont = fontTinyData; }
         dc.setColor(themeColors[date], Graphics.COLOR_TRANSPARENT);
-        if(propDateAlignment == 0) {
-            dc.drawText(baseX - halfClockWidth + textSideAdj, y1, fontSmallData, values[:dataBelow], Graphics.TEXT_JUSTIFY_LEFT);
+        if (propDateAlignment == 0) {
+            dc.drawText(leftEdge, y1, lineFont, line, Graphics.TEXT_JUSTIFY_LEFT);
         } else {
-            dc.drawText(baseX, y1, fontSmallData, values[:dataBelow], Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(baseX, y1, lineFont, line, Graphics.TEXT_JUSTIFY_CENTER);
         }
-        
-        // Draw seconds
-        if(propShowSeconds) {
-            dc.drawText(baseX + halfClockWidth - textSideAdj, y1, fontSmallData, values[:dataSeconds], Graphics.TEXT_JUSTIFY_RIGHT);
+        if (secondsVisible) {
+            dc.drawText(rightEdge, y1, fontSmallData, values[:dataSeconds], Graphics.TEXT_JUSTIFY_RIGHT);
         }
-
-        // Draw Notification count
-        dc.setColor(themeColors[notif], Graphics.COLOR_TRANSPARENT);
-        if(propDateAlignment == 0) {
-            if(!propShowSeconds) { // No seconds, notification on right side
-                dc.drawText(baseX + halfClockWidth - textSideAdj, y1, fontSmallData, values[:dataNotifications], Graphics.TEXT_JUSTIFY_RIGHT);
+        if (noteWidth > 0) {
+            dc.setColor(themeColors[notif], Graphics.COLOR_TRANSPARENT);
+            if (propDateAlignment == 0) {
+                dc.drawText(end, y1, fontSmallData, note, Graphics.TEXT_JUSTIFY_RIGHT);
             } else {
-                var date_width = dc.getTextWidthInPixels(values[:dataBelow], fontSmallData);
-                var sec_width = dc.getTextWidthInPixels(values[:dataSeconds], fontSmallData); 
-                var date_right_edge = baseX - halfClockWidth + textSideAdj + date_width;
-                var sec_left = baseX + halfClockWidth - textSideAdj - sec_width;
-                var pos = sec_left - marginX;
-                if((sec_left - date_right_edge) < 3 * marginX) {
-                    pos = (date_right_edge + sec_left) / 2;
-                }
-                dc.drawText(pos, y1, fontSmallData, values[:dataNotifications], Graphics.TEXT_JUSTIFY_CENTER);
+                dc.drawText(leftEdge, y1, fontSmallData, note, Graphics.TEXT_JUSTIFY_LEFT);
             }
-        } else { // Date is centered, notification on left side
-            dc.drawText(baseX - halfClockWidth, y1, fontSmallData, values[:dataNotifications], Graphics.TEXT_JUSTIFY_LEFT);
         }
 
         // Draw the three bottom data fields
         var digits = getFieldWidths();
 
-        drawDataField(dc, fieldXCoords[0], fieldY, 3, values[:dataLabelBottomLeft], values[:dataBottomLeft], digits[0], fontLargeData, largeDataWidth * digits[0]);
-        drawDataField(dc, fieldXCoords[1], fieldY, 3, values[:dataLabelBottomMiddle], values[:dataBottomMiddle], digits[1], fontLargeData, largeDataWidth * digits[1]);
-        drawDataField(dc, fieldXCoords[2], fieldY, 3, values[:dataLabelBottomRight], values[:dataBottomRight], digits[2], fontLargeData, largeDataWidth * digits[2]);
-        drawDataField(dc, fieldXCoords[3], fieldY, 3, values[:dataLabelBottomFourth], values[:dataBottomFourth], digits[3], fontLargeData, largeDataWidth * digits[3]);
+        drawDataField(dc, fieldXCoords[0], fieldY, values[:dataLabelBottomLeft], values[:dataBottomLeft], digits[0], fontLargeData, largeDataWidth * digits[0]);
+        drawDataField(dc, fieldXCoords[1], fieldY, values[:dataLabelBottomMiddle], values[:dataBottomMiddle], digits[1], fontLargeData, largeDataWidth * digits[1]);
+        drawDataField(dc, fieldXCoords[2], fieldY, values[:dataLabelBottomRight], values[:dataBottomRight], digits[2], fontLargeData, largeDataWidth * digits[2]);
+        drawDataField(dc, fieldXCoords[3], fieldY, values[:dataLabelBottomFourth], values[:dataBottomFourth], digits[3], fontLargeData, largeDataWidth * digits[3]);
 
         // Draw the 5 digit bottom field(s) and icons
         drawBottomFieldsWithIcons(dc, values);
@@ -1142,13 +1183,13 @@ class Segment34View extends WatchUi.WatchFace {
         // Draw the three bottom data fields (directly below clock, no date row)
         var digits = getFieldWidths();
 
-        drawDataField(dc, fieldXCoords[0], fieldY, 3, values[:dataLabelBottomLeft], values[:dataBottomLeft], digits[0], fontLargeData, largeDataWidth * digits[0]);
-        drawDataField(dc, fieldXCoords[1], fieldY, 3, values[:dataLabelBottomMiddle], values[:dataBottomMiddle], digits[1], fontLargeData, largeDataWidth * digits[1]);
-        drawDataField(dc, fieldXCoords[2], fieldY, 3, values[:dataLabelBottomRight], values[:dataBottomRight], digits[2], fontLargeData, largeDataWidth * digits[2]);
-        drawDataField(dc, fieldXCoords[3], fieldY, 3, values[:dataLabelBottomFourth], values[:dataBottomFourth], digits[3], fontLargeData, largeDataWidth * digits[3]);
+        drawDataField(dc, fieldXCoords[0], fieldY, values[:dataLabelBottomLeft], values[:dataBottomLeft], digits[0], fontLargeData, largeDataWidth * digits[0]);
+        drawDataField(dc, fieldXCoords[1], fieldY, values[:dataLabelBottomMiddle], values[:dataBottomMiddle], digits[1], fontLargeData, largeDataWidth * digits[1]);
+        drawDataField(dc, fieldXCoords[2], fieldY, values[:dataLabelBottomRight], values[:dataBottomRight], digits[2], fontLargeData, largeDataWidth * digits[2]);
+        drawDataField(dc, fieldXCoords[3], fieldY, values[:dataLabelBottomFourth], values[:dataBottomFourth], digits[3], fontLargeData, largeDataWidth * digits[3]);
 
         // Draw the 5 digit bottom field
-        var step_width = drawDataField(dc, centerX, bottomFiveY, 0, null, values[:dataBottom], 5, fontBottomData, bottomDataWidth * 5);
+        var step_width = drawDataField(dc, centerX, bottomFiveY, null, values[:dataBottom], 5, fontBottomData, bottomDataWidth * 5);
 
         // Draw icons
         dc.setColor(themeColors[dataVal], Graphics.COLOR_TRANSPARENT);
@@ -1253,50 +1294,55 @@ class Segment34View extends WatchUi.WatchFace {
         } 
     }
 
-    hidden function drawDataField(dc as Dc, x as Number, y as Number, adjX as Number, label as String?, value as String, width as Number, font as FontResource, bgwidth as Number) as Number {
+    hidden function drawDataField(dc as Dc, x as Number, y as Number, label as String?, value as String, width as Number, font as FontResource, bgwidth as Number) as Number {
         if(value.length() == 0 and (label == null or label.length() == 0)) { return 0; }
         if(width == 0) { return 0; }
-        var valueBg = "";
-        var bgChar = "#";
-        if(screenHeight == 360 and width == 5 and label == null) { bgChar = "$"; }
-        for(var i=0; i<width; i++) { valueBg += bgChar; }
-
-        var value_bg_width = bgwidth;//dc.getTextWidthInPixels(valueBg, font);
-        var half_bg_width = Math.round(value_bg_width / 2);
+        var half_bg_width = Math.round(bgwidth / 2);
         var data_y = y;
 
         if((propLabelVisibility == 0 or propLabelVisibility == 2) and !(label == null)) {
             dc.setColor(themeColors[fieldLbl], Graphics.COLOR_TRANSPARENT);
             if(propBottomFieldLabelAlignment == 0) {
-                // Changing the value size should never move the labels.
-                var labelLeft = x - (BottomFont.advance(false) * width / 2) + adjX;
-                dc.drawText(labelLeft, y, fontLabel, label, Graphics.TEXT_JUSTIFY_LEFT);
+                dc.drawText(x - half_bg_width, y, fontLabel, label, Graphics.TEXT_JUSTIFY_LEFT);
             } else {
                 dc.drawText(x, y, fontLabel, label, Graphics.TEXT_JUSTIFY_CENTER);
             }
             data_y += labelHeight + labelMargin;
         }
 
-        data_y += BottomFont.inset(largeDataHeight, smallBottom);
-        if(propShowDataBg) {
+        var small = label == null ? smallBottom : compactRow;
+        var actualWidth = dc.getTextWidthInPixels(value, font);
+        if (actualWidth > bgwidth and !small) {
+            font = overflowFont as FontResource;
+            small = true;
+            actualWidth = dc.getTextWidthInPixels(value, font);
+        }
+        if (actualWidth > bgwidth) { value = "--"; }
+        data_y += BottomFont.inset(largeDataHeight, small);
+        var align = propBottomFieldAlignment;
+        if (align == 3) { align = width == 5 ? 1 : 0; }
+        var anchor = align == 0 ? x - half_bg_width : (align == 2 ? x + half_bg_width : x);
+        var justify = align == 0 ? Graphics.TEXT_JUSTIFY_LEFT :
+            (align == 2 ? Graphics.TEXT_JUSTIFY_RIGHT : Graphics.TEXT_JUSTIFY_CENTER);
+
+        if (propShowDataBg and small == (label == null ? smallBottom : compactRow)) {
             dc.setColor(themeColors[fieldBg], Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x - half_bg_width + adjX, data_y, font, valueBg, Graphics.TEXT_JUSTIFY_LEFT);
+            if (dataPattern == 2) {
+                // An unused outlined cell looks like another 8. Trace only occupied cells.
+                var cells = value.length() < width ? value.length() : width;
+                var pattern = label == null ? lastBackground : dataBackgrounds[width];
+                if (cells > 0) {
+                    dc.drawText(anchor, data_y, fontPattern, pattern.substring(0, cells), justify);
+                }
+            } else {
+                var bgText = label == null ? lastBackground : dataBackgrounds[width];
+                dc.drawText(x - half_bg_width, data_y, dataPattern == 0 ? font : fontPattern, bgText, Graphics.TEXT_JUSTIFY_LEFT);
+            }
         }
-
         dc.setColor(themeColors[dataVal], Graphics.COLOR_TRANSPARENT);
-        if(propBottomFieldAlignment == 0) {
-            dc.drawText(x - half_bg_width + adjX, data_y, font, value, Graphics.TEXT_JUSTIFY_LEFT);
-        } else if (propBottomFieldAlignment == 1) {
-            dc.drawText(x + adjX, data_y, font, value, Graphics.TEXT_JUSTIFY_CENTER);
-        } else if (propBottomFieldAlignment == 2) {
-            dc.drawText(x + half_bg_width - 1 + adjX, data_y, font, value, Graphics.TEXT_JUSTIFY_RIGHT);
-        } else if (propBottomFieldAlignment == 3 and width != 5) {
-            dc.drawText(x - half_bg_width + adjX, data_y, font, value, Graphics.TEXT_JUSTIFY_LEFT);
-        } else if (propBottomFieldAlignment == 3 and width == 5) {
-            dc.drawText(x + adjX, data_y, font, value, Graphics.TEXT_JUSTIFY_CENTER);
-        }
+        dc.drawText(anchor, data_y, font, value, justify);
 
-        return value_bg_width;
+        return bgwidth;
     }
 
     hidden function drawSideBars(dc as Dc, values as Dictionary) as Void {
@@ -1395,7 +1441,7 @@ class Segment34View extends WatchUi.WatchFace {
     hidden function drawBatteryIcon(dc as Dc, x as Number?, y as Number?, values as Dictionary) {
         if(propBatteryVariant == 2) { return; }
         if(x == null) { x = centerX; }
-        if(y == null) { y =  screenHeight - 18; }
+        if(y == null) { y =  screenHeight - (screenHeight * 5 / 52); }
 
         dc.setColor((themeColors[bg] == 0xFFFFFF) ? 0x000000 : 0xAAAAAA, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, fontIcons, "B", Graphics.TEXT_JUSTIFY_CENTER);
@@ -1525,6 +1571,8 @@ class Segment34View extends WatchUi.WatchFace {
 
     hidden function updateProperties() as Void {
         var p = Application.Properties;
+        clockPattern = p.getValue("clockPattern") as Number;
+        dataPattern = p.getValue("dataPattern") as Number;
         propTheme = p.getValue("colorTheme") as Number;
         propNightTheme = p.getValue("nightColorTheme") as Number;
         propNightThemeActivation = p.getValue("nightThemeActivation") as Number;
@@ -1586,18 +1634,23 @@ class Segment34View extends WatchUi.WatchFace {
         propSmallFontVariant = p.getValue("smallFontVariant") as Number;
         bottomStyle = p.getValue("bottomStyle") as Number;
         smallBottom = p.getValue("bottomSize") == 1;
+        var widths = getFieldWidths();
+        compactRow = smallBottom or widths[0] + widths[1] + widths[2] + widths[3] > 10;
         propStressDynamicColor = p.getValue("stressDynamicColor") as Boolean;
 
         nightMode = null; // force update color theme
         updateColorTheme();
         updateActiveLabels();
 
-        if(propTimeSeparator == 2) {
-            clockBgText = "####";
-        } else if(propTimeSeparator == 3) {
-            clockBgText = "####B";
-        } else {
-            clockBgText = "#####";
+        var glyph = "#";
+        if (clockPattern != 0) {
+            glyph = (propClockFont * 2 + clockPattern - 1).toString();
+        }
+        clockBgText = glyph + glyph + glyph + glyph;
+        if (propTimeSeparator == 3) {
+            clockBgText += clockPattern == 0 ? "B" : " ";
+        } else if (propTimeSeparator != 2) {
+            clockBgText = glyph + glyph + (clockPattern == 0 ? glyph : " ") + glyph + glyph;
         }
     }
 
@@ -1881,9 +1934,10 @@ class Segment34View extends WatchUi.WatchFace {
     hidden function updateWeather() as Void {
         if(!(Toybox has :Weather) or !(Weather has :getCurrentConditions)) { return; }
 
-        if(Weather.getCurrentConditions() != null) {
-            weatherCondition = Weather.getCurrentConditions();
-            try { storeWeatherData(); } catch(e) {}
+        var current = Weather.getCurrentConditions();
+        if(current != null) {
+            weatherCondition = current;
+            try { storeWeatherData(current); } catch(e) {}
         } else {
             try { weatherCondition = readWeatherData(); } catch(e) {}
         }
@@ -1915,7 +1969,7 @@ class Segment34View extends WatchUi.WatchFace {
     }
 
     (:WeatherCache)
-    hidden function storeWeatherData() as Void {
+    hidden function storeWeatherData(cc as CurrentConditions) as Void {
         var now = Time.now().value();
         var sysStats = System.getSystemStats();
 
@@ -1927,7 +1981,6 @@ class Segment34View extends WatchUi.WatchFace {
             isLowMem = false;
         }
 
-        var cc = Weather.getCurrentConditions();
         var newCcHash = computeCcHash(cc);
 
         if (lastCcHash == null || lastCcHash != newCcHash) {
@@ -1960,6 +2013,7 @@ class Segment34View extends WatchUi.WatchFace {
 
         if (isLowMem) { return; }
 
+        if (lastHfTime != null and now >= lastHfTime and now - lastHfTime < 3600) { return; }
         var hf = Weather.getHourlyForecast();
         
         if (hf == null || hf.size() == 0) { return; }
@@ -2129,7 +2183,7 @@ class Segment34View extends WatchUi.WatchFace {
         if (unit.length() > 0) {
             unit = " " + unit;
         }
-        return getValueByType(complicationType, width) + unit;
+        return fieldValue(complicationType, width) + unit;
     }
 
     hidden function getUnitByType(complicationType) as String {
@@ -2424,7 +2478,7 @@ class Segment34View extends WatchUi.WatchFace {
             var temp = getTemperature();
             var wind = getWind();
             var precip = getPrecip();
-            val = joinFour(temp, wind, precip, "");
+            val = TopLayout.weather(temp, wind, precip);
         } else if(complicationType == 50) { // Weather condition without precipitation
             val = getWeatherCondition(false);
         } else if(complicationType == 51) { // Temperature, Humidity, High/Low
@@ -3132,6 +3186,11 @@ class Segment34View extends WatchUi.WatchFace {
     }
 
     hidden function getNextSunEvent() as Array {
+        if (cachedSun == null) { cachedSun = calculateSunEvent(); }
+        return cachedSun as Array;
+    }
+
+    hidden function calculateSunEvent() as Array {
         var now = Time.now();
         if (weatherCondition != null) {
             var loc = weatherCondition.observationLocationPosition;
@@ -3495,11 +3554,11 @@ class Segment34View extends WatchUi.WatchFace {
             }
 
             // Draw both fields
-            drawDataField(dc, bottomFive1X, bottomFiveY, 0,
+            drawDataField(dc, bottomFive1X, bottomFiveY,
                 null, values[:dataBottom], 5,
                 fontBottomData, field1Width);
 
-            drawDataField(dc, bottomFive2X, bottomFiveY, 0,
+            drawDataField(dc, bottomFive2X, bottomFiveY,
                 null, values[:dataBottom2], 5,
                 fontBottomData, field2Width);
 
@@ -3515,7 +3574,7 @@ class Segment34View extends WatchUi.WatchFace {
                 Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         } else {
             // Single field - original behavior
-            var step_width = drawDataField(dc, centerX, bottomFiveY, 0, null,
+            var step_width = drawDataField(dc, centerX, bottomFiveY, null,
                 values[:dataBottom], 5, fontBottomData, bottomDataWidth * 5);
 
             dc.setColor(themeColors[dataVal], Graphics.COLOR_TRANSPARENT);
@@ -3561,9 +3620,9 @@ class Segment34View extends WatchUi.WatchFace {
         // Original single field behavior
         var step_width = 0;
         if(screenHeight == 240) {
-            step_width = drawDataField(dc, centerX - 19, bottomFiveY + 3, 0, null, values[:dataBottom], 5, fontBottomData, bottomDataWidth * 5);
+            step_width = drawDataField(dc, centerX - 19, bottomFiveY + 3, null, values[:dataBottom], 5, fontBottomData, bottomDataWidth * 5);
         } else {
-            step_width = drawDataField(dc, centerX, bottomFiveY, 0, null, values[:dataBottom], 5, fontBottomData, bottomDataWidth * 5);
+            step_width = drawDataField(dc, centerX, bottomFiveY, null, values[:dataBottom], 5, fontBottomData, bottomDataWidth * 5);
         }
 
         // Draw icons

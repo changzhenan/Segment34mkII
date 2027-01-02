@@ -436,6 +436,7 @@
 
     <setting propertyKey="@Properties.bottomStyle" title="@Strings.bottom_style">
         <settingConfig type="list">
+            <listEntry value="3">@Strings.bottomLogo</listEntry>
             <listEntry value="0">@Strings.settings_dots</listEntry>
             <listEntry value="1">@Strings.settings_blended</listEntry>
             <listEntry value="2">@Strings.settings_lines_highest_contrast</listEntry>
@@ -1142,8 +1143,24 @@
         <settingConfig type="boolean" />
     </setting>
 
+    <setting propertyKey="@Properties.clockPattern" title="@Strings.clockPattern">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.patClassic</listEntry>
+            <listEntry value="1">@Strings.patLight</listEntry>
+            <listEntry value="2">@Strings.patOutline</listEntry>
+        </settingConfig>
+    </setting>
+
     <setting propertyKey="@Properties.showDataBg" title="@Strings.settings_show_data_fields_background">
         <settingConfig type="boolean" />
+    </setting>
+
+    <setting propertyKey="@Properties.dataPattern" title="@Strings.dataPattern">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.patClassic</listEntry>
+            <listEntry value="1">@Strings.patLight</listEntry>
+            <listEntry value="2">@Strings.patOutline</listEntry>
+        </settingConfig>
     </setting>
 
     <setting propertyKey="@Properties.zeropadHour" title="@Strings.settings_zeropad_hour_clock">

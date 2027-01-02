@@ -30,6 +30,13 @@ module TopLayout {
         return single ? cell * 2 : cell;
     }
 
+    function weather(temp as String, wind as String, rain as String) as String {
+        var line = temp;
+        if (wind.length() != 0) { line += (line.length() == 0 ? "" : " ") + wind; }
+        if (rain.length() != 0) { line += (line.length() == 0 ? "" : " ") + rain; }
+        return line;
+    }
+
     function caption(label as String) as String {
         var last = label.length() - 1;
         if(last >= 0 and ":".equals(label.substring(last, last + 1))) {
@@ -58,5 +65,8 @@ function testTopLayout(logger as Toybox.Test.Logger) as Boolean {
     Toybox.Test.assertEqual(TopLayout.span(260, false, false), 75);
     Toybox.Test.assertEqual(TopLayout.span(260, true, false), 57);
     Toybox.Test.assertEqual(TopLayout.span(260, false, true), 150);
+    Toybox.Test.assertEqual(TopLayout.weather("-18C", "g12", "100%"), "-18C g12 100%");
+    Toybox.Test.assertEqual(TopLayout.weather("", "", "50%"), "50%");
+    Toybox.Test.assertEqual(TopLayout.weather("3C", "", ""), "3C");
     return true;
 }

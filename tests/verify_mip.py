@@ -8,8 +8,8 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = ROOT / "resources/fonts"
-FACES = (("led", "led_inbetween", "led_lines"),
-         ("led_small", "led_small_readable", "led_small_lines"))
+FACES = (("led", "led_inbetween", "led_lines", "logo20"),
+         ("led_small", "led_small_readable", "led_small_lines", "logo13"))
 
 
 @lru_cache(None)
@@ -36,13 +36,15 @@ def verify_settings():
     assert not excluded.intersection(fields | set(props))
     assert {"clockFont", "showSeconds", "alwaysShowSeconds", "nightColorTheme"} <= fields
     for key, default, options in (
-        ("bottomStyle", "2", ["settings_dots", "settings_blended", "settings_lines_highest_contrast"]),
+        ("bottomStyle", "3", ["settings_dots", "settings_blended", "settings_lines_highest_contrast", "bottomLogo"]),
+        ("clockPattern", "0", ["patClassic", "patLight", "patOutline"]),
+        ("dataPattern", "1", ["patClassic", "patLight", "patOutline"]),
         ("bottomSize", "0", ["bottom_large", "bottom_small"]),
     ):
         setting = settings.findall(f".//setting[@propertyKey='@Properties.{key}']")
         assert len(setting) == 1 and props[key] == default
         entries = [(x.get("value"), x.text) for x in setting[0].iter("listEntry")]
-        assert entries == [(str(i), "@Strings." + option) for i, option in enumerate(options)]
+        assert sorted(entries) == [(str(i), "@Strings." + option) for i, option in enumerate(options)]
     assert [props[k] for k in ("topPartShows", "sunriseFieldShows", "sunsetFieldShows")] == ["4", "39", "40"]
     assert props["colorTheme"] == "11" and props["clockFont"] == "2" and props["showDataBg"] == "true" and props["showClockBg"] == "true"
     themes = {e.get("id"): e.text for e in ET.parse(ROOT / "disp-resources/mip/themes.xml").getroot()}
@@ -74,12 +76,8 @@ def verify_settings():
             val = strings.get(key, default_strings[key])
             assert sum(font("topLabel")[c][1] for c in val) <= 57
         assert all(strings["bottom_" + k] for k in ("style", "size", "large", "small"))
-        if p.parents[1].name in ("resources-zhs", "resources-zht"):
-            missing = (used_settings - {"mit_notice"}) - set(strings)
-            assert not missing, (p, sorted(missing))
-            # Watch-screen labels must stay inherited ASCII so MIP bitmap fonts never render missing glyphs.
-            non_settings = {e.get("id") for e in localized if e.get("scope") != "settings"}
-            assert non_settings == {"AppName"}, (p, non_settings)
+    assert used_settings <= set(default_strings)
+    assert not re.search(r"<iq:language>zh[st]", (ROOT / "manifest.xml").read_text())
     notice = ET.parse(ROOT / "resources/strings/strings.xml").find(".//string[@id='mit_notice']")
     assert notice.text.split() == (ROOT / "LICENSE").read_text().split()
     assert settings.find(".//setting[@prompt='@Strings.mit_notice']/settingConfig").get("readonly") == "true"
@@ -87,7 +85,7 @@ def verify_settings():
 
 ROW_LIMITS = (70, 143, 182)
 ROW_CENTERS = (24, 43, 62)
-DEFAULT_ROWS = ("e17:46", "16C, a4, 27%", "PARTLY CLOUDY")
+DEFAULT_ROWS = ("e17:46", "16C a4 27%", "PARTLY CLOUDY")
 
 
 def fit_row(row, text):
@@ -103,7 +101,7 @@ def mip_themes():
 
 
 def simulate_fr255_mip(img_rgba):
-    """Simulate real physical FR255 transflective 64-color MIP LCD optics."""
+    """Illustrative muted palette only. No physical display calibration."""
     out = Image.new("RGBA", img_rgba.size)
     px, opx = img_rgba.load(), out.load()
     for y in range(img_rgba.height):
@@ -129,7 +127,8 @@ def simulate_fr255_mip(img_rgba):
     return out
 
 
-def preview(size, style, background, left="06:28", right="17:46", rows=None, theme_id="theme_11", show_clock_bg=False):
+def preview(size, style, background, left="06:28", right="17:46", rows=None, theme_id="theme_11", show_clock_bg=False,
+            clock_pattern=0, data_pattern=1, time="16:34", seconds="42"):
     colors = mip_themes()[theme_id]
     bg, clock_col, clock_bg, _, data_val, field_bg, field_lbl, date_col, _, _, stress_col, body_col, _ = colors
     batt_frame = "#000000" if bg.upper() == "#FFFFFF" else "#AAAAAA"
@@ -158,27 +157,32 @@ def preview(size, style, background, left="06:28", right="17:46", rows=None, the
             draw("topLabel", title, 130 + side*32, 27, date_col, "center")
             draw("topValue", number or "--", 130 + side*41, 43, data_val, "center")
     if show_clock_bg:
-        draw("segments80_logo", "#####", 130, 76, clock_bg, "center")
-    draw("segments80_logo", "16:34", 130, 76, clock_col, "center")
+        if clock_pattern:
+            cell = "4" if clock_pattern == 1 else "5"
+            draw("mipPatterns", cell*2+" "+cell*2, 130, 76, clock_bg, "center")
+        else:
+            draw("segments80_logo", "#####", 130, 76, clock_bg, "center")
+    draw("segments80_logo", time, 130, 76, clock_col, "center")
     d = ImageDraw.Draw(canvas)
     d.rectangle((12, 137, 15, 156), stress_col)
-    d.rectangle((244, 76, 247, 156), body_col)
-    draw("dateBold", "TUE, 29 DEC 2026", 15, 165, date_col)
-    draw("dateBold", "42", 245, 165, date_col, "right")
+    d.rectangle((244, 89, 247, 156), body_col)
+    draw("dateBold", "SAT, 2 JAN 2027", 20, 161, date_col)
+    draw("dateBold", seconds, 240, 161, date_col, "right")
     face = FACES[size][style]
-    advance = font(face)["0"][1]
-    for x, n, title, value in [(58, 3, "RECOV HRS:", "18"), (130, 4, "HR:", "72"),
-                               (203, 3, "WEEK MIN:", "126"), (130, 5, "", "12840")]:
+    for x, n, title, value in [(65, 3, "RECOV HRS:", "18"), (130, 4, "HR:", "72"),
+                               (195, 3, "WEEK MIN:", "126"), (130, 5, "", "12840")]:
         if title:
-            draw("bottomLabel", title, x-9*n+3, 187, field_lbl)
-        half = n*advance // 2
-        y = (198 if title else 225) + (3 if size else 0)
-        adj = 3 if title else 0
+            draw("bottomLabel", title, x, 180, field_lbl, "center")
+        y = (192 if title else 215) + (3 if size else 0)
         if background:
-            draw(face, "#"*n, x-half+adj, y, field_bg)
-        draw(face, value, x+half-1+adj, y, data_val, "right")
-    draw("icons", "B", 130, 242, batt_frame, "center")
-    draw("smol", "|"*15, 119, 245, data_val)
+            if data_pattern == 0:
+                draw(face, "#"*n, x, y, field_bg, "center")
+            else:
+                char = ("GH" if size else "EF")[data_pattern-1]
+                draw("mipPatterns", char*(n if data_pattern == 1 else len(value)), x, y, field_bg, "center")
+        draw(face, value, x, y, data_val, "center")
+    draw("icons", "B", 130, 235, batt_frame, "center")
+    draw("smol", "|"*15, 119, 238, data_val)
     mask = Image.new("L", canvas.size)
     ImageDraw.Draw(mask).ellipse((0, 0, 259, 259), fill=255)
     canvas.putalpha(mask)
@@ -189,7 +193,7 @@ def verify_rows():
     for row, text in enumerate(DEFAULT_ROWS):
         assert fit_row(row, text) == ("topRow", text)
         assert (130 - ROW_CENTERS[row] + 8)**2 + ((ROW_LIMITS[row] + 1)//2)**2 <= 120**2
-    for rows in (DEFAULT_ROWS, ("a06:28", "-18C, g12, 100%", "CLOUDY CHANCE OF RAIN SNOW"),
+    for rows in (DEFAULT_ROWS, ("a06:28", "-18C g12 100%", "CLOUDY CHANCE OF RAIN SNOW"),
                  ("88888", "100%", "HEAVY RAIN SNOW"), ("--", "", "")):
         img = preview(0, 2, True, rows=rows).convert("L")
         for center, text in zip(ROW_CENTERS, rows):
@@ -199,7 +203,7 @@ def verify_rows():
             else:
                 assert not bounds
             assert not img.crop((0, center+8, 260, center+11)).getbbox()
-    assert fit_row(1, "-18C, g12, 100%")[0] == "topLabel"
+    assert fit_row(1, "-18C g12 100%")[0] == "topRow"
     assert fit_row(0, "12345678901234567890")[1] == "--"
     for face in ("topRow", "topLabel"):
         assert all(font(face)[c][0].getbbox() for c in "abcdefgh0123456789%:")
@@ -276,10 +280,22 @@ if __name__ == "__main__":
             for background in (False, True):
                 img = preview(size, style, background, rows=DEFAULT_ROWS, show_clock_bg=True)
                 samples.add(img.tobytes())
-                if not size and background:
-                    img.save(ROOT / "docs/store" / (("dots","blended","lines")[style]+".png"))
-    preview(0, 2, True, rows=DEFAULT_ROWS, theme_id="theme_24", show_clock_bg=True).save(ROOT / "docs/store/paper.png")
-    simulate_fr255_mip(preview(0, 2, True, rows=DEFAULT_ROWS, theme_id="theme_11", show_clock_bg=True)).save(ROOT / "docs/store/mip-dark.png")
-    simulate_fr255_mip(preview(0, 2, True, rows=DEFAULT_ROWS, theme_id="theme_24", show_clock_bg=True)).save(ROOT / "docs/store/mip-paper.png")
-    assert len(samples) == 12
-    print("PASS: MIP polish (bold date, 8 px labels, unclipped bars, high-contrast themes), single-field top row, weather rows, large top fields, round inset, Lines + Large defaults, localized controls, MIT notice, six fonts and twelve distinct bitmap samples")
+    assert len(samples) == 16
+    for size in (0, 1):
+        for pattern in (0, 1, 2):
+            sample = preview(size, 3, True, rows=("e17:46", "-18C g12 100%", "PARTLY CLOUDY"),
+                             show_clock_bg=True, clock_pattern=pattern, data_pattern=pattern)
+            assert sample.getbbox()
+    for e in ET.parse(ROOT / "resources/strings/strings.xml").getroot():
+        if e.get("id", "").startswith("WEATHER_"):
+            assert fit_row(2, e.text)[0] == "topRow", e.text
+    for face in ("logo20", "logo13"):
+        mask = font(face)["0"][0]
+        assert not mask.getpixel((mask.width//2, mask.height//2))
+        assert sum(bool(mask.getpixel((x,mask.height//2))) for x in range(mask.width)) == (6 if face == "logo20" else 4)
+    for c, original in (("E", "logo20"), ("G", "logo13")):
+        count = lambda bitmap: sum(bool(p) for p in bitmap.tobytes())
+        assert 0.4 <= count(font("mipPatterns")[c][0]) / count(font(original)["#"][0]) <= 0.6
+    for x,y in ((39,211),(220,211),(116,250),(143,250)):
+        assert (x-129.5)**2 + (y-129.5)**2 <= 122**2
+    print("PASS: 8 fonts, 16 style/size/background combinations, independent patterns, compact weather and round layout")

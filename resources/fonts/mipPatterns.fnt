@@ -1,0 +1,15 @@
+info face="mipPatterns" size=80 bold=1 italic=0 smooth=0 spacing=1,1
+common lineHeight=80 base=80 scaleW=310 scaleH=80 pages=1
+page id=0 file="mipPatterns.png"
+chars count=11
+char id=32 x=0 y=0 width=1 height=80 xoffset=0 yoffset=0 xadvance=46 page=0
+char id=69 x=2 y=0 width=14 height=20 xoffset=2 yoffset=0 xadvance=18 page=0
+char id=70 x=17 y=0 width=14 height=20 xoffset=2 yoffset=0 xadvance=18 page=0
+char id=71 x=32 y=0 width=9 height=13 xoffset=1 yoffset=0 xadvance=12 page=0
+char id=72 x=42 y=0 width=9 height=13 xoffset=1 yoffset=0 xadvance=12 page=0
+char id=48 x=52 y=0 width=42 height=80 xoffset=2 yoffset=0 xadvance=46 page=0
+char id=49 x=95 y=0 width=42 height=80 xoffset=2 yoffset=0 xadvance=46 page=0
+char id=50 x=138 y=0 width=42 height=80 xoffset=2 yoffset=0 xadvance=46 page=0
+char id=51 x=181 y=0 width=42 height=80 xoffset=2 yoffset=0 xadvance=46 page=0
+char id=52 x=224 y=0 width=42 height=80 xoffset=2 yoffset=0 xadvance=46 page=0
+char id=53 x=267 y=0 width=42 height=80 xoffset=2 yoffset=0 xadvance=46 page=0

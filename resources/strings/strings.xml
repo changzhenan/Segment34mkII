@@ -21,9 +21,9 @@
     <string id="WEATHER_8">FOG</string>
     <string id="WEATHER_9">HAZY</string>
     <string id="WEATHER_10">HAIL</string>
-    <string id="WEATHER_11">SCATTERED SHOWERS</string>
-    <string id="WEATHER_12">SCT. THUNDERSTORMS</string>
-    <string id="WEATHER_13">UNKNOWN PRECIPITATION</string>
+    <string id="WEATHER_11">SCT SHOWERS</string>
+    <string id="WEATHER_12">SCT T-STORMS</string>
+    <string id="WEATHER_13">PRECIPITATION</string>
     <string id="WEATHER_14">LIGHT RAIN</string>
     <string id="WEATHER_15">HEAVY RAIN</string>
     <string id="WEATHER_16">LIGHT SNOW</string>
@@ -37,8 +37,8 @@
     <string id="WEATHER_24">LIGHT SHOWERS</string>
     <string id="WEATHER_25">SHOWERS</string>
     <string id="WEATHER_26">HEAVY SHOWERS</string>
-    <string id="WEATHER_27">CHANCE OF SHOWERS</string>
-    <string id="WEATHER_28">CH. OF THUNDERSTORMS</string>
+    <string id="WEATHER_27">SHOWERS POSS</string>
+    <string id="WEATHER_28">T-STORMS POSS</string>
     <string id="WEATHER_29">MIST</string>
     <string id="WEATHER_30">DUST</string>
     <string id="WEATHER_31">DRIZZLE</string>
@@ -54,10 +54,10 @@
     <string id="WEATHER_41">HURRICANE</string>
     <string id="WEATHER_42">TROPICAL STORM</string>
     <string id="WEATHER_43">CHANCE OF SNOW</string>
-    <string id="WEATHER_44">CHANCE OF RAIN SNOW</string>
-    <string id="WEATHER_45">CLOUDY CHANCE OF RAIN</string>
-    <string id="WEATHER_46">CLOUDY CHANCE OF SNOW</string>
-    <string id="WEATHER_47">CLOUDY CHANCE OF RAIN SNOW</string>
+    <string id="WEATHER_44">RAIN SNOW POSS</string>
+    <string id="WEATHER_45">RAIN POSS</string>
+    <string id="WEATHER_46">SNOW POSS</string>
+    <string id="WEATHER_47">MIX POSS</string>
     <string id="WEATHER_48">FLURRIES</string>
     <string id="WEATHER_49">FREEZING RAIN</string>
     <string id="WEATHER_50">SLEET</string>
@@ -486,4 +486,10 @@
     <string id="bottom_large" scope="settings">Large</string>
     <string id="bottom_small" scope="settings">Small</string>
     <string id="mit_notice" scope="settings">MIT License Copyright (c) 2025 Ludvig Wadenstein Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
+    <string id="clockPattern" scope="settings">Clock background pattern</string>
+    <string id="dataPattern" scope="settings">Data field background pattern</string>
+    <string id="patClassic" scope="settings">Classic</string>
+    <string id="patLight" scope="settings">Light</string>
+    <string id="patOutline" scope="settings">Outline</string>
+    <string id="bottomLogo" scope="settings">Logo · 7 segments</string>
 </strings>
